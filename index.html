@@ -1,0 +1,2362 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--bg2:#161b27;--bg3:#1e2535;--bg4:#252d3d;
+  --border:#2a3347;--border2:#3a4560;
+  --blue:#4f8ef7;--blue2:#2d6be4;--blue-dim:#1a2d4f;
+  --purple:#a78bfa;--purple-dim:#2a1f4f;
+  --teal:#2dd4bf;--teal-dim:#0f2d2a;
+  --amber:#fbbf24;--amber-dim:#2d2000;
+  --coral:#f87171;--coral-dim:#2d1515;
+  --green:#4ade80;--green-dim:#0f2d18;
+  --gray:#94a3b8;--gray2:#64748b;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --radius:10px;--mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;padding:0}
+
+/* NAV */
+.nav{display:flex;gap:4px;padding:16px 20px 0;border-bottom:1px solid var(--border);overflow-x:auto;background:var(--bg);position:sticky;top:0;z-index:10;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.tab{padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;font-size:12.5px;font-weight:500;color:var(--text2);border:1px solid transparent;border-bottom:none;transition:.15s;font-family:var(--sans)}
+.tab:hover{color:var(--text);background:var(--bg3)}
+.tab.active{background:var(--bg2);color:var(--blue);border-color:var(--border);border-bottom-color:var(--bg2)}
+.panel{display:none;padding:24px 20px;animation:fadeIn .2s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* SECTION HEADERS */
+.section-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:4px}
+.section-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+
+/* LAYER CARDS */
+.layers{display:flex;flex-direction:column;gap:0}
+.layer{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.layer-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none}
+.layer-head:hover{background:var(--bg3)}
+.layer-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.layer-title{font-weight:600;font-size:14px}
+.layer-badge{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.layer-body{padding:0 18px 18px;display:none}
+.layer.open .layer-body{display:block}
+.layer-desc{font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7;padding-top:10px}
+.chevron{margin-left:8px;transition:.2s;color:var(--text3)}
+.layer.open .chevron{transform:rotate(90deg)}
+
+/* FILE TREE */
+.tree{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.8}
+.tree .dir{color:var(--blue)}
+.tree .file{color:var(--text2)}
+.tree .comment{color:var(--text3)}
+.tree .hl{color:var(--amber)}
+
+/* CODE BLOCK */
+.code-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:10px 0;background:var(--bg)}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.code-lang{font-family:var(--mono);font-size:10.5px;color:var(--text3);font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.code-filename{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.code-dots{display:flex;gap:5px}
+.code-dot{width:10px;height:10px;border-radius:50%}
+.code-block{font-family:var(--mono);font-size:12px;background:var(--bg);padding:14px 16px;overflow-x:auto;line-height:1.8;margin:0;white-space:pre;tab-size:4;display:block;border:none;border-radius:0}
+.code-block-plain{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.8;margin:10px 0;white-space:pre;tab-size:4;display:block}
+.kw{color:var(--purple)}
+.cls{color:var(--blue)}
+.str{color:var(--teal)}
+.cmt{color:var(--text3)}
+.dec{color:var(--amber)}
+.typ{color:var(--coral)}
+.nm{color:var(--text)}
+.prop{color:var(--green)}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:560px){.grid3{grid-template-columns:1fr}}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.card-title{font-weight:600;font-size:13px;margin-bottom:6px}
+.card-body{font-size:12.5px;color:var(--text2);line-height:1.7}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;margin:2px}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;padding:8px 12px;background:var(--bg3);color:var(--text2);font-weight:500;border-bottom:1px solid var(--border)}
+.tbl td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl code{font-family:var(--mono);font-size:11px;color:var(--teal);background:var(--bg3);padding:1px 5px;border-radius:4px}
+
+/* FLOW STEPS */
+.flow{display:flex;flex-direction:column;gap:0}
+.flow-step{display:flex;gap:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'';position:absolute;left:17px;top:38px;bottom:0;width:1px;background:var(--border)}
+.flow-num{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;margin-top:4px}
+.flow-content{padding-bottom:20px}
+.flow-label{font-weight:600;font-size:13px;margin-bottom:4px}
+.flow-desc{font-size:12.5px;color:var(--text2);line-height:1.7}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;margin:3px}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:18px 0}
+h3{font-size:14px;font-weight:600;color:var(--text);margin:16px 0 8px}
+
+/* INTERACTIVE FILE TREE */
+.tree-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 12px;overflow-x:auto}
+.itree{font-family:var(--mono);font-size:11.5px;white-space:nowrap;display:inline-block;min-width:100%}
+.inode{display:flex;align-items:center;min-height:22px;border-radius:5px;padding:1px 4px;transition:background .1s}
+.inode.clickable{cursor:pointer}
+.inode.clickable:hover{background:var(--bg4)}
+.inode.sel{background:var(--bg4);outline:1px solid var(--border2)}
+.inode-icon{width:16px;height:16px;flex-shrink:0;margin-right:5px;display:flex;align-items:center;justify-content:center}
+.inode-label{line-height:1.6}
+.inode-label.ldir{color:var(--blue);font-weight:500}
+.inode-label.lamber{color:var(--amber)}
+.inode-label.lpurple{color:var(--purple)}
+.inode-label.lcoral{color:var(--coral)}
+.inode-label.lgreen{color:var(--green)}
+.inode-label.lteal{color:var(--teal)}
+.inode-label.lgray{color:var(--text2)}
+.inode-cmt{color:var(--gray2);font-size:10.5px;margin-left:8px;line-height:1.6}
+.tree-detail{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:14px;animation:fadeIn .15s ease}
+.tree-detail-title{font-size:12.5px;font-weight:600;margin-bottom:6px;font-family:var(--mono);color:var(--amber)}
+.tree-detail-desc{font-size:12px;color:var(--text2);line-height:1.75;margin-bottom:10px}
+.tree-code-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg)}
+.tree-code-header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.tree-code-lang{font-family:var(--mono);font-size:10px;color:var(--text3);font-weight:500;letter-spacing:.05em;text-transform:uppercase}
+.tree-code-dots{display:flex;gap:4px}
+.tree-code-dot{width:9px;height:9px;border-radius:50%}
+.tree-detail-code{background:var(--bg);border:none;border-radius:0;padding:12px 14px;font-family:var(--mono);font-size:11.5px;line-height:1.8;overflow-x:auto;white-space:pre;tab-size:4;display:block;margin:0}
+.tree-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tleg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.tleg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="nav" id="nav">
+  <div class="tab active" onclick="showTab('overview')">Overview</div>
+  <div class="tab" onclick="showTab('be-tree')">📁 Backend Tree</div>
+  <div class="tab" onclick="showTab('fe-tree')">📁 Frontend Tree</div>
+  <div class="tab" onclick="showTab('backend')">Backend Layers</div>
+  <div class="tab" onclick="showTab('frontend')">Frontend</div>
+  <div class="tab" onclick="showTab('database')">Database</div>
+  <div class="tab" onclick="showTab('auth')">🔐 Auth + JWT</div>
+  <div class="tab" onclick="showTab('flow')">Request Flow</div>
+  <div class="tab" onclick="showTab('packages')">Packages</div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="panel active" id="panel-overview">
+  <div class="section-title">Clean Architecture + CQRS — Full Blueprint</div>
+  <div class="section-sub">React + Tailwind · .NET 8 · PostgreSQL · Industry-standard production setup</div>
+
+  <div class="grid3" style="margin-bottom:16px">
+    <div class="card" style="border-color:var(--blue-dim)">
+      <div class="card-title" style="color:var(--blue)">Frontend</div>
+      <div class="card-body">React 18 · TailwindCSS · Zustand · React Query · Axios · React Router v6</div>
+    </div>
+    <div class="card" style="border-color:var(--purple-dim)">
+      <div class="card-title" style="color:var(--purple)">Backend</div>
+      <div class="card-body">.NET 8 Web API · Clean Arch · CQRS · MediatR · EF Core · Dapper · FluentValidation</div>
+    </div>
+    <div class="card" style="border-color:var(--teal-dim)">
+      <div class="card-title" style="color:var(--teal)">Data</div>
+      <div class="card-body">PostgreSQL 16 · Stored Procs · Functions · Redis · Row-Level Security</div>
+    </div>
+  </div>
+
+  <h3>Architecture Principle</h3>
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;font-size:13px;color:var(--text2);line-height:1.8">
+    Clean Architecture enforces a <strong style="color:var(--text)">dependency rule</strong>: inner layers know nothing about outer layers. 
+    Domain has zero dependencies. Application depends only on Domain. Infrastructure depends on Application. 
+    The API (Presentation) depends on everything. This makes your business logic fully testable in isolation.
+    <br><br>
+    CQRS (Command Query Responsibility Segregation) splits operations into <strong style="color:var(--amber)">Commands</strong> (write — create/update/delete) 
+    and <strong style="color:var(--teal)">Queries</strong> (read — get data). MediatR dispatches these through a pipeline with validation, logging, and caching built in.
+  </div>
+
+  <h3>Dependency Flow</h3>
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;font-family:var(--mono);font-size:13px">
+    <span style="color:var(--gray2)">Presentation (API)</span>
+    <span style="color:var(--text3)"> → </span>
+    <span style="color:var(--coral)">Infrastructure</span>
+    <span style="color:var(--text3)"> → </span>
+    <span style="color:var(--purple)">Application</span>
+    <span style="color:var(--text3)"> → </span>
+    <span style="color:var(--amber)">Domain</span>
+    <br><br>
+    <span style="font-size:11px;color:var(--text3)">Outer depends on inner · Domain has NO external dependencies · Interfaces defined in Application, implemented in Infrastructure</span>
+  </div>
+</div>
+
+<!-- FILE STRUCTURE -->
+<div class="panel" id="panel-structure">
+  <div class="section-title">Complete File Structure</div>
+  <div class="section-sub">Two separate repos: one for backend (solution), one for frontend</div>
+
+  <h3>Backend — .NET Solution</h3>
+  <div class="tree">
+<span class="dir">MyApp/</span>
+<span class="comment">                              ← Solution root</span>
+├── <span class="dir">src/</span>
+│   ├── <span class="dir">MyApp.Domain/</span>
+<span class="comment">                    ← Layer 1: pure business rules</span>
+│   │   ├── <span class="dir">Entities/</span>
+│   │   │   ├── <span class="file">BaseEntity.cs</span>
+<span class="comment">           ← Id, CreatedAt, UpdatedAt</span>
+│   │   │   ├── <span class="file">User.cs</span>
+│   │   │   ├── <span class="file">Product.cs</span>
+│   │   │   └── <span class="file">Order.cs</span>
+│   │   ├── <span class="dir">ValueObjects/</span>
+│   │   │   ├── <span class="file">Email.cs</span>
+<span class="comment">             ← Immutable, self-validating types</span>
+│   │   │   └── <span class="file">Money.cs</span>
+│   │   ├── <span class="dir">Enums/</span>
+│   │   │   ├── <span class="file">OrderStatus.cs</span>
+│   │   │   └── <span class="file">UserRole.cs</span>
+│   │   ├── <span class="dir">Events/</span>
+<span class="comment">                  ← Domain events (e.g. OrderCreated)</span>
+│   │   │   └── <span class="file">OrderCreatedEvent.cs</span>
+│   │   ├── <span class="dir">Exceptions/</span>
+│   │   │   ├── <span class="file">DomainException.cs</span>
+│   │   │   └── <span class="file">NotFoundException.cs</span>
+│   │   └── <span class="file">MyApp.Domain.csproj</span>
+<span class="comment">       ← no NuGet refs at all</span>
+│   │
+│   ├── <span class="dir">MyApp.Application/</span>
+<span class="comment">               ← Layer 2: use-cases, CQRS</span>
+│   │   ├── <span class="dir">Common/</span>
+│   │   │   ├── <span class="dir">Behaviours/</span>
+│   │   │   │   ├── <span class="hl">ValidationBehaviour.cs</span>
+<span class="comment">    ← pipeline: validate before handler</span>
+│   │   │   │   ├── <span class="hl">LoggingBehaviour.cs</span>
+│   │   │   │   └── <span class="hl">CachingBehaviour.cs</span>
+│   │   │   ├── <span class="file">Result.cs</span>
+<span class="comment">              ← Result&lt;T&gt; pattern — no exceptions for flow</span>
+│   │   │   └── <span class="file">PaginatedList.cs</span>
+│   │   ├── <span class="dir">Interfaces/</span>
+<span class="comment">             ← contracts, implemented in Infrastructure</span>
+│   │   │   ├── <span class="file">IApplicationDbContext.cs</span>
+│   │   │   ├── <span class="file">IUnitOfWork.cs</span>
+│   │   │   ├── <span class="file">ICurrentUserService.cs</span>
+│   │   │   ├── <span class="file">IEmailService.cs</span>
+│   │   │   └── <span class="file">ICacheService.cs</span>
+│   │   ├── <span class="dir">Features/</span>
+<span class="comment">               ← organised by feature (vertical slices)</span>
+│   │   │   ├── <span class="dir">Users/</span>
+│   │   │   │   ├── <span class="dir">Commands/</span>
+│   │   │   │   │   ├── <span class="dir">CreateUser/</span>
+│   │   │   │   │   │   ├── <span class="hl">CreateUserCommand.cs</span>
+│   │   │   │   │   │   ├── <span class="hl">CreateUserCommandHandler.cs</span>
+│   │   │   │   │   │   └── <span class="hl">CreateUserCommandValidator.cs</span>
+│   │   │   │   │   └── <span class="dir">UpdateUser/</span>
+│   │   │   │   │       └── <span class="hl">UpdateUserCommand.cs</span> ...
+│   │   │   │   ├── <span class="dir">Queries/</span>
+│   │   │   │   │   └── <span class="dir">GetUsers/</span>
+│   │   │   │   │       ├── <span class="hl">GetUsersQuery.cs</span>
+│   │   │   │   │       ├── <span class="hl">GetUsersQueryHandler.cs</span>
+│   │   │   │   │       └── <span class="hl">UserDto.cs</span>
+<span class="comment">          ← DTOs live with the query</span>
+│   │   │   │   └── <span class="dir">EventHandlers/</span>
+│   │   │   └── <span class="dir">Orders/</span>
+│   │   │       ├── <span class="dir">Commands/</span> ...
+│   │   │       └── <span class="dir">Queries/</span> ...
+│   │   ├── <span class="dir">Mappings/</span>
+│   │   │   └── <span class="file">UserMappingProfile.cs</span>
+<span class="comment">     ← AutoMapper profiles</span>
+│   │   └── <span class="file">MyApp.Application.csproj</span>
+│   │
+│   ├── <span class="dir">MyApp.Infrastructure/</span>
+<span class="comment">            ← Layer 3: EF Core, Dapper, Redis, Email</span>
+│   │   ├── <span class="dir">Persistence/</span>
+│   │   │   ├── <span class="dir">Configurations/</span>
+<span class="comment">         ← EF Core fluent entity configs</span>
+│   │   │   │   ├── <span class="file">UserConfiguration.cs</span>
+│   │   │   │   └── <span class="file">OrderConfiguration.cs</span>
+│   │   │   ├── <span class="dir">Migrations/</span>
+<span class="comment">             ← EF Core generated migrations</span>
+│   │   │   ├── <span class="dir">Repositories/</span>
+│   │   │   │   ├── <span class="file">UserRepository.cs</span>
+│   │   │   │   └── <span class="file">OrderRepository.cs</span>
+│   │   │   ├── <span class="dir">StoredProcedures/</span>
+<span class="comment">        ← Dapper SP callers</span>
+│   │   │   │   └── <span class="file">ReportRepository.cs</span>
+│   │   │   ├── <span class="file">ApplicationDbContext.cs</span>
+│   │   │   ├── <span class="file">UnitOfWork.cs</span>
+│   │   │   └── <span class="file">DbInitializer.cs</span>
+<span class="comment">         ← seed data</span>
+│   │   ├── <span class="dir">Identity/</span>
+│   │   │   ├── <span class="file">JwtService.cs</span>
+│   │   │   └── <span class="file">CurrentUserService.cs</span>
+│   │   ├── <span class="dir">Caching/</span>
+│   │   │   └── <span class="file">RedisCacheService.cs</span>
+│   │   ├── <span class="dir">Email/</span>
+│   │   │   └── <span class="file">SmtpEmailService.cs</span>
+│   │   ├── <span class="dir">DependencyInjection/</span>
+│   │   │   └── <span class="file">InfrastructureServiceExtensions.cs</span>
+│   │   └── <span class="file">MyApp.Infrastructure.csproj</span>
+│   │
+│   └── <span class="dir">MyApp.API/</span>
+<span class="comment">                    ← Layer 4: entry point, thin controllers</span>
+│       ├── <span class="dir">Controllers/</span>
+│       │   ├── <span class="file">BaseApiController.cs</span>
+<span class="comment">       ← shared [ApiController], MediatR send</span>
+│       │   ├── <span class="file">UsersController.cs</span>
+│       │   └── <span class="file">OrdersController.cs</span>
+│       ├── <span class="dir">Middleware/</span>
+│       │   ├── <span class="file">ExceptionHandlingMiddleware.cs</span>
+│       │   └── <span class="file">RequestLoggingMiddleware.cs</span>
+│       ├── <span class="dir">Filters/</span>
+│       │   └── <span class="file">ApiKeyAuthFilter.cs</span>
+│       ├── <span class="file">Program.cs</span>
+<span class="comment">                  ← app composition root</span>
+│       ├── <span class="file">appsettings.json</span>
+│       ├── <span class="file">appsettings.Development.json</span>
+│       └── <span class="file">MyApp.API.csproj</span>
+│
+├── <span class="dir">tests/</span>
+│   ├── <span class="dir">MyApp.Domain.Tests/</span>
+<span class="comment">        ← unit tests: entities, value objects</span>
+│   ├── <span class="dir">MyApp.Application.Tests/</span>
+<span class="comment">    ← unit tests: handlers (mocked infra)</span>
+│   └── <span class="dir">MyApp.API.Tests/</span>
+<span class="comment">           ← integration tests: WebApplicationFactory</span>
+│
+└── <span class="file">MyApp.sln</span>
+  </div>
+
+  <h3 style="margin-top:20px">Frontend — React App</h3>
+  <div class="tree">
+<span class="dir">myapp-frontend/</span>
+├── <span class="dir">public/</span>
+│   └── <span class="file">index.html</span>
+├── <span class="dir">src/</span>
+│   ├── <span class="dir">api/</span>
+<span class="comment">                  ← all Axios calls, one file per domain</span>
+│   │   ├── <span class="file">axiosInstance.ts</span>
+<span class="comment">       ← base URL, interceptors, refresh token</span>
+│   │   ├── <span class="file">usersApi.ts</span>
+│   │   └── <span class="file">ordersApi.ts</span>
+│   ├── <span class="dir">components/</span>
+<span class="comment">           ← shared, dumb UI components</span>
+│   │   ├── <span class="dir">ui/</span>
+<span class="comment">               ← Button, Input, Modal, Table, Badge</span>
+│   │   └── <span class="dir">layout/</span>
+<span class="comment">          ← Sidebar, Navbar, PageWrapper</span>
+│   ├── <span class="dir">features/</span>
+<span class="comment">             ← feature-based modules (mirrors backend)</span>
+│   │   ├── <span class="dir">users/</span>
+│   │   │   ├── <span class="file">useUsers.ts</span>
+<span class="comment">          ← React Query hook</span>
+│   │   │   ├── <span class="file">UserList.tsx</span>
+│   │   │   ├── <span class="file">UserForm.tsx</span>
+│   │   │   └── <span class="file">userTypes.ts</span>
+│   │   └── <span class="dir">orders/</span>  ...
+│   ├── <span class="dir">hooks/</span>
+<span class="comment">                ← useAuth, useDebounce, usePagination</span>
+│   ├── <span class="dir">pages/</span>
+<span class="comment">                ← route-level components</span>
+│   │   ├── <span class="file">Dashboard.tsx</span>
+│   │   ├── <span class="file">UsersPage.tsx</span>
+│   │   └── <span class="file">LoginPage.tsx</span>
+│   ├── <span class="dir">store/</span>
+<span class="comment">                ← Zustand global state</span>
+│   │   └── <span class="file">authStore.ts</span>
+<span class="comment">          ← user session, JWT token</span>
+│   ├── <span class="dir">router/</span>
+<span class="comment">               ← React Router v6 config</span>
+│   │   ├── <span class="file">AppRouter.tsx</span>
+│   │   └── <span class="file">ProtectedRoute.tsx</span>
+│   ├── <span class="dir">utils/</span>
+<span class="comment">                ← formatDate, formatCurrency, validators</span>
+│   ├── <span class="file">App.tsx</span>
+│   ├── <span class="file">main.tsx</span>
+│   └── <span class="dir">types/</span>
+<span class="comment">                ← global TypeScript interfaces</span>
+├── <span class="file">tailwind.config.ts</span>
+├── <span class="file">vite.config.ts</span>
+├── <span class="file">tsconfig.json</span>
+└── <span class="file">package.json</span>
+  </div>
+</div>
+
+<!-- BACKEND LAYERS -->
+<div class="panel" id="panel-backend">
+  <div class="section-title">Backend — All 4 Layers Explained</div>
+  <div class="section-sub">Click each layer to expand code examples</div>
+
+  <!-- DOMAIN -->
+  <div class="layer open" id="l1">
+    <div class="layer-head" onclick="toggleLayer('l1')">
+      <div class="layer-dot" style="background:var(--amber)"></div>
+      <div class="layer-title">Layer 1 — Domain</div>
+      <span class="layer-badge" style="background:var(--amber-dim);color:var(--amber)">No dependencies</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">The innermost layer. Contains your business entities, value objects, domain events, and custom exceptions. <strong>Zero NuGet packages</strong>. No EF Core, no framework references. Pure C# classes that represent your business concepts.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--amber);font-weight:600;margin-bottom:6px">BaseEntity.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">public abstract class</span> <span class="cls">BaseEntity</span>
+{
+    <span class="kw">public</span> <span class="typ">Guid</span> <span class="prop">Id</span> { <span class="kw">get</span>; <span class="kw">protected set</span>; }
+        = <span class="cls">Guid</span>.NewGuid();
+    <span class="kw">public</span> <span class="typ">DateTime</span> <span class="prop">CreatedAt</span> { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public</span> <span class="typ">DateTime?</span> <span class="prop">UpdatedAt</span> { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="kw">private readonly</span> <span class="cls">List</span>&lt;<span class="cls">IDomainEvent</span>&gt; _events = [];
+    <span class="kw">public</span> <span class="cls">IReadOnlyList</span>&lt;<span class="cls">IDomainEvent</span>&gt; <span class="prop">DomainEvents</span>
+        =&gt; _events.AsReadOnly();
+    <span class="kw">protected void</span> <span class="nm">RaiseDomainEvent</span>(<span class="cls">IDomainEvent</span> e)
+        =&gt; _events.Add(e);
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--amber);font-weight:600;margin-bottom:6px">Order.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">Order</span> : <span class="cls">BaseEntity</span>
+{
+    <span class="kw">public</span> <span class="typ">Guid</span> <span class="prop">UserId</span> { <span class="kw">get</span>; <span class="kw">private set</span>; }
+    <span class="kw">public</span> <span class="cls">Money</span> <span class="prop">Total</span> { <span class="kw">get</span>; <span class="kw">private set</span>; }
+    <span class="kw">public</span> <span class="cls">OrderStatus</span> <span class="prop">Status</span> { <span class="kw">get</span>; <span class="kw">private set</span>; }
+    <span class="kw">private readonly</span> <span class="cls">List</span>&lt;<span class="cls">OrderItem</span>&gt; _items = [];
+    <span class="kw">public</span> <span class="cls">IReadOnlyList</span>&lt;<span class="cls">OrderItem</span>&gt; <span class="prop">Items</span>
+        =&gt; _items.AsReadOnly();
+
+    <span class="kw">public void</span> <span class="nm">ConfirmOrder</span>()
+    {
+        <span class="kw">if</span> (Status != <span class="cls">OrderStatus</span>.Pending)
+            <span class="kw">throw new</span> <span class="cls">DomainException</span>(<span class="str">"Order not pending"</span>);
+        Status = <span class="cls">OrderStatus</span>.Confirmed;
+        <span class="nm">RaiseDomainEvent</span>(<span class="kw">new</span> <span class="cls">OrderConfirmedEvent</span>(Id));
+    }
+}</pre></div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--amber);font-weight:600;margin:12px 0 6px">Money.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">public record</span> <span class="cls">Money</span>(<span class="typ">decimal</span> <span class="prop">Amount</span>, <span class="typ">string</span> <span class="prop">Currency</span>)
+{
+    <span class="kw">public static</span> <span class="cls">Money</span> <span class="nm">operator</span>+(<span class="cls">Money</span> a, <span class="cls">Money</span> b)
+    {
+        <span class="kw">if</span> (a.Currency != b.Currency)
+            <span class="kw">throw new</span> <span class="cls">DomainException</span>(<span class="str">"Currency mismatch"</span>);
+        <span class="kw">return new</span> <span class="cls">Money</span>(a.Amount + b.Amount, a.Currency);
+    }
+}</pre></div>
+    </div>
+  </div>
+
+  <!-- APPLICATION -->
+  <div class="layer" id="l2">
+    <div class="layer-head" onclick="toggleLayer('l2')">
+      <div class="layer-dot" style="background:var(--purple)"></div>
+      <div class="layer-title">Layer 2 — Application (CQRS + MediatR)</div>
+      <span class="layer-badge" style="background:var(--purple-dim);color:var(--purple)">MediatR · FluentValidation · AutoMapper</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Orchestrates use cases. Each feature folder has a Command (write) or Query (read) + its Handler + its Validator. MediatR's pipeline runs Validation → Logging → Caching → Handler. Interfaces here are implemented in Infrastructure — Application never touches EF Core directly.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--purple);font-weight:600;margin-bottom:6px">CreateUserCommand.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="cmt">// Command = write operation</span>
+<span class="kw">public record</span> <span class="cls">CreateUserCommand</span>(
+    <span class="typ">string</span> <span class="prop">Name</span>,
+    <span class="typ">string</span> <span class="prop">Email</span>,
+    <span class="typ">string</span> <span class="prop">Password</span>
+) : <span class="cls">IRequest</span>&lt;<span class="cls">Result</span>&lt;<span class="typ">Guid</span>&gt;&gt;;
+<span class="cmt">// IRequest&lt;T&gt; — MediatR interface
+// Result&lt;T&gt; — no exceptions for control flow</span>
+</pre></div>
+          <div style="font-size:12px;color:var(--purple);font-weight:600;margin:10px 0 6px">CreateUserCommandValidator.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">CreateUserCommandValidator</span>
+    : <span class="cls">AbstractValidator</span>&lt;<span class="cls">CreateUserCommand</span>&gt;
+{
+    <span class="kw">public</span> <span class="cls">CreateUserCommandValidator</span>()
+    {
+        <span class="nm">RuleFor</span>(x =&gt; x.Email)
+            .NotEmpty().EmailAddress();
+        <span class="nm">RuleFor</span>(x =&gt; x.Password)
+            .MinimumLength(<span class="nm">8</span>)
+            .Matches(<span class="str">"[A-Z]"</span>);
+        <span class="nm">RuleFor</span>(x =&gt; x.Name)
+            .NotEmpty().MaximumLength(<span class="nm">100</span>);
+    }
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--purple);font-weight:600;margin-bottom:6px">CreateUserCommandHandler.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">CreateUserCommandHandler</span>
+    : <span class="cls">IRequestHandler</span>&lt;<span class="cls">CreateUserCommand</span>, <span class="cls">Result</span>&lt;<span class="typ">Guid</span>&gt;&gt;
+{
+    <span class="kw">private readonly</span> <span class="cls">IApplicationDbContext</span> _ctx;
+    <span class="kw">private readonly</span> <span class="cls">IPasswordHasher</span> _hasher;
+
+    <span class="cmt">// Constructor injection — no concrete types</span>
+    <span class="kw">public</span> <span class="cls">CreateUserCommandHandler</span>(
+        <span class="cls">IApplicationDbContext</span> ctx,
+        <span class="cls">IPasswordHasher</span> hasher)
+    { _ctx = ctx; _hasher = hasher; }
+
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">Result</span>&lt;<span class="typ">Guid</span>&gt;&gt; <span class="nm">Handle</span>(
+        <span class="cls">CreateUserCommand</span> cmd,
+        <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="kw">var</span> exists = <span class="kw">await</span> _ctx.Users
+            .AnyAsync(u =&gt; u.Email == cmd.Email, ct);
+        <span class="kw">if</span> (exists)
+            <span class="kw">return</span> <span class="cls">Result</span>.Failure&lt;<span class="typ">Guid</span>&gt;(<span class="str">"Email taken"</span>);
+
+        <span class="kw">var</span> user = <span class="kw">new</span> <span class="cls">User</span>(cmd.Name,
+            <span class="kw">new</span> <span class="cls">Email</span>(cmd.Email),
+            _hasher.Hash(cmd.Password));
+        _ctx.Users.Add(user);
+        <span class="kw">await</span> _ctx.SaveChangesAsync(ct);
+        <span class="kw">return</span> <span class="cls">Result</span>.Success(user.Id);
+    }
+}</pre></div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--purple);font-weight:600;margin:12px 0 6px">ValidationBehaviour.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="cmt">// Runs BEFORE every handler — validates and short-circuits on failure</span>
+<span class="kw">public class</span> <span class="cls">ValidationBehaviour</span>&lt;TRequest, TResponse&gt;
+    : <span class="cls">IPipelineBehavior</span>&lt;TRequest, TResponse&gt;
+    <span class="kw">where</span> TRequest : notnull
+{
+    <span class="kw">private readonly</span> <span class="cls">IEnumerable</span>&lt;<span class="cls">IValidator</span>&lt;TRequest&gt;&gt; _validators;
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;TResponse&gt; <span class="nm">Handle</span>(TRequest request,
+        <span class="cls">RequestHandlerDelegate</span>&lt;TResponse&gt; next, <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="kw">var</span> failures = _validators
+            .SelectMany(v =&gt; v.Validate(request).Errors)
+            .Where(f =&gt; f != <span class="kw">null</span>).ToList();
+        <span class="kw">if</span> (failures.Any())
+            <span class="kw">throw new</span> <span class="cls">ValidationException</span>(failures);
+        <span class="kw">return await</span> next();
+    }
+}</pre></div>
+      <div style="font-size:12px;color:var(--purple);font-weight:600;margin:12px 0 6px">GetUsersQuery.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">public record</span> <span class="cls">GetUsersQuery</span>(<span class="typ">int</span> Page, <span class="typ">int</span> PageSize, <span class="typ">string?</span> Search)
+    : <span class="cls">IRequest</span>&lt;<span class="cls">PaginatedList</span>&lt;<span class="cls">UserDto</span>&gt;&gt;;
+
+<span class="kw">public class</span> <span class="cls">GetUsersQueryHandler</span>
+    : <span class="cls">IRequestHandler</span>&lt;<span class="cls">GetUsersQuery</span>, <span class="cls">PaginatedList</span>&lt;<span class="cls">UserDto</span>&gt;&gt;
+{
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">PaginatedList</span>&lt;<span class="cls">UserDto</span>&gt;&gt; <span class="nm">Handle</span>(
+        <span class="cls">GetUsersQuery</span> q, <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="kw">var</span> query = _ctx.Users.AsQueryable();
+        <span class="kw">if</span> (!<span class="typ">string</span>.IsNullOrEmpty(q.Search))
+            query = query.Where(u =&gt; u.Name.Contains(q.Search));
+        <span class="kw">return await</span> <span class="cls">PaginatedList</span>&lt;<span class="cls">UserDto</span>&gt;
+            .CreateAsync(query.<span class="nm">ProjectTo</span>&lt;<span class="cls">UserDto</span>&gt;(_mapper), q.Page, q.PageSize, ct);
+    }
+}</pre></div>
+    </div>
+  </div>
+
+  <!-- INFRASTRUCTURE -->
+  <div class="layer" id="l3">
+    <div class="layer-head" onclick="toggleLayer('l3')">
+      <div class="layer-dot" style="background:var(--coral)"></div>
+      <div class="layer-title">Layer 3 — Infrastructure</div>
+      <span class="layer-badge" style="background:var(--coral-dim);color:var(--coral)">EF Core · Dapper · Redis · JWT</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Implements all interfaces defined in Application. EF Core handles entity persistence and migrations. Dapper is used when you need to call PostgreSQL stored procedures or write complex raw SQL (reports, dashboards). Redis handles distributed caching. JWT service generates and validates tokens.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--coral);font-weight:600;margin-bottom:6px">ApplicationDbContext.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">ApplicationDbContext</span>
+    : <span class="cls">DbContext</span>, <span class="cls">IApplicationDbContext</span>
+{
+    <span class="kw">public</span> <span class="cls">DbSet</span>&lt;<span class="cls">User</span>&gt; <span class="prop">Users</span> =&gt; <span class="nm">Set</span>&lt;<span class="cls">User</span>&gt;();
+    <span class="kw">public</span> <span class="cls">DbSet</span>&lt;<span class="cls">Order</span>&gt; <span class="prop">Orders</span> =&gt; <span class="nm">Set</span>&lt;<span class="cls">Order</span>&gt;();
+
+    <span class="kw">protected override void</span> <span class="nm">OnModelCreating</span>(
+        <span class="cls">ModelBuilder</span> b)
+    {
+        b.ApplyConfigurationsFromAssembly(
+            <span class="cls">Assembly</span>.GetExecutingAssembly());
+        <span class="cmt">// picks up all IEntityTypeConfiguration</span>
+    }
+
+    <span class="kw">public override async</span> <span class="cls">Task</span>&lt;<span class="typ">int</span>&gt; <span class="nm">SaveChangesAsync</span>(
+        <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="nm">SetAuditFields</span>();
+        <span class="kw">return await base</span>.SaveChangesAsync(ct);
+    }
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--coral);font-weight:600;margin-bottom:6px">ReportRepository.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">ReportRepository</span> : <span class="cls">IReportRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="typ">string</span> _conn;
+
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">IEnumerable</span>&lt;<span class="cls">SalesReportDto</span>&gt;&gt;
+        <span class="nm">GetSalesReport</span>(<span class="cls">DateRange</span> range)
+    {
+        <span class="kw">using var</span> conn = <span class="kw">new</span> <span class="cls">NpgsqlConnection</span>(_conn);
+        <span class="kw">return await</span> conn.<span class="nm">QueryAsync</span>&lt;<span class="cls">SalesReportDto</span>&gt;(
+            <span class="str">"get_sales_report"</span>,
+            <span class="kw">new</span> {
+                p_from = range.From,
+                p_to   = range.To
+            },
+            commandType: <span class="cls">CommandType</span>.StoredProcedure
+        );
+    }
+}</pre></div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--coral);font-weight:600;margin:12px 0 6px">UserConfiguration.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">UserConfiguration</span> : <span class="cls">IEntityTypeConfiguration</span>&lt;<span class="cls">User</span>&gt;
+{
+    <span class="kw">public void</span> <span class="nm">Configure</span>(<span class="cls">EntityTypeBuilder</span>&lt;<span class="cls">User</span>&gt; b)
+    {
+        b.HasKey(u =&gt; u.Id);
+        b.Property(u =&gt; u.Name).HasMaxLength(<span class="nm">100</span>).IsRequired();
+        b.OwnsOne(u =&gt; u.Email, e =&gt; {       <span class="cmt">// Value Object owned type</span>
+            e.Property(x =&gt; x.Value)
+             .HasColumnName(<span class="str">"email"</span>)
+             .HasMaxLength(<span class="nm">255</span>).IsRequired();
+            e.HasIndex(x =&gt; x.Value).IsUnique();
+        });
+        b.HasIndex(u =&gt; u.Email).IsUnique();
+    }
+}</pre></div>
+    </div>
+  </div>
+
+  <!-- PRESENTATION -->
+  <div class="layer" id="l4">
+    <div class="layer-head" onclick="toggleLayer('l4')">
+      <div class="layer-dot" style="background:var(--gray)"></div>
+      <div class="layer-title">Layer 4 — Presentation (API)</div>
+      <span class="layer-badge" style="background:var(--bg4);color:var(--gray)">Thin controllers · Middleware · DI Wiring</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Controllers are intentionally thin — they receive an HTTP request, map it to a Command or Query, send it via MediatR, and return the result. All logic lives in the Application layer. Middleware handles cross-cutting concerns like exceptions and logging.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--gray);font-weight:600;margin-bottom:6px">UsersController.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="dec">[ApiController]</span>
+<span class="dec">[Route("api/[controller]")]</span>
+<span class="dec">[Authorize]</span>
+<span class="kw">public class</span> <span class="cls">UsersController</span> : <span class="cls">BaseApiController</span>
+{
+    <span class="dec">[HttpGet]</span>
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">IActionResult</span>&gt; <span class="nm">GetUsers</span>(
+        [<span class="cls">FromQuery</span>] <span class="typ">int</span> page = <span class="nm">1</span>,
+        [<span class="cls">FromQuery</span>] <span class="typ">string?</span> search = <span class="kw">null</span>)
+        =&gt; <span class="nm">Ok</span>(<span class="kw">await</span> <span class="nm">Mediator</span>.Send(
+            <span class="kw">new</span> <span class="cls">GetUsersQuery</span>(page, <span class="nm">20</span>, search)));
+
+    <span class="dec">[HttpPost]</span>
+    <span class="dec">[AllowAnonymous]</span>
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">IActionResult</span>&gt; <span class="nm">CreateUser</span>(
+        <span class="cls">CreateUserCommand</span> cmd)
+    {
+        <span class="kw">var</span> result = <span class="kw">await</span> <span class="nm">Mediator</span>.Send(cmd);
+        <span class="kw">return</span> result.IsSuccess
+            ? <span class="nm">CreatedAtAction</span>(<span class="kw">nameof</span>(GetUser),
+                <span class="kw">new</span> { id = result.Value }, <span class="kw">null</span>)
+            : <span class="nm">BadRequest</span>(result.Error);
+    }
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--gray);font-weight:600;margin-bottom:6px">Program.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">var</span> builder = <span class="cls">WebApplication</span>.<span class="nm">CreateBuilder</span>(args);
+
+<span class="cmt">// Register layer DI</span>
+builder.Services.<span class="nm">AddDomainServices</span>();
+builder.Services.<span class="nm">AddApplicationServices</span>();
+builder.Services.<span class="nm">AddInfrastructureServices</span>(
+    builder.Configuration);
+
+builder.Services.<span class="nm">AddJwtAuthentication</span>(
+    builder.Configuration);
+builder.Services.<span class="nm">AddSwaggerGen</span>();
+builder.Services.<span class="nm">AddControllers</span>();
+builder.Services.<span class="nm">AddApiVersioning</span>();
+
+<span class="kw">var</span> app = builder.<span class="nm">Build</span>();
+
+app.<span class="nm">UseMiddleware</span>&lt;<span class="cls">ExceptionHandlingMiddleware</span>&gt;();
+app.<span class="nm">UseAuthentication</span>();
+app.<span class="nm">UseAuthorization</span>();
+app.<span class="nm">MapControllers</span>();
+app.<span class="nm">Run</span>();</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FRONTEND -->
+<div class="panel" id="panel-frontend">
+  <div class="section-title">Frontend Architecture</div>
+  <div class="section-sub">React 18 · TypeScript · TailwindCSS · React Query · Zustand</div>
+
+  <h3>Axios Instance with Interceptors</h3>
+  <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="cmt">// src/api/axiosInstance.ts</span>
+<span class="kw">const</span> api = axios.<span class="nm">create</span>({ baseURL: import.meta.env.<span class="prop">VITE_API_URL</span> });
+
+<span class="cmt">// Attach JWT to every request</span>
+api.interceptors.request.<span class="nm">use</span>(config =&gt; {
+    <span class="kw">const</span> token = <span class="nm">useAuthStore</span>.getState().token;
+    <span class="kw">if</span> (token) config.headers.Authorization = <span class="str">`Bearer <span class="cls">${token}</span>`</span>;
+    <span class="kw">return</span> config;
+});
+
+<span class="cmt">// Auto refresh token on 401</span>
+api.interceptors.response.<span class="nm">use</span>(
+    res =&gt; res,
+    <span class="kw">async</span> err =&gt; {
+        <span class="kw">if</span> (err.response?.status === <span class="nm">401</span>) {
+            <span class="kw">await</span> <span class="nm">refreshToken</span>();
+            <span class="kw">return</span> api(err.config);
+        }
+        <span class="kw">return</span> Promise.reject(err);
+    }
+);</pre></div>
+
+  <h3>React Query Hook (Data Fetching)</h3>
+  <div class="grid2">
+    <div>
+      <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">useUsers.ts</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="cmt">// src/features/users/useUsers.ts</span>
+<span class="kw">export function</span> <span class="nm">useUsers</span>(page: <span class="typ">number</span>) {
+    <span class="kw">return</span> <span class="nm">useQuery</span>({
+        queryKey: [<span class="str">'users'</span>, page],
+        queryFn: () =&gt; <span class="nm">fetchUsers</span>(page),
+        staleTime: <span class="nm">5</span> * <span class="nm">60</span> * <span class="nm">1000</span>, <span class="cmt">// 5 min</span>
+        placeholderData: keepPreviousData,
+    });
+}
+
+<span class="kw">export function</span> <span class="nm">useCreateUser</span>() {
+    <span class="kw">const</span> qc = <span class="nm">useQueryClient</span>();
+    <span class="kw">return</span> <span class="nm">useMutation</span>({
+        mutationFn: <span class="nm">createUser</span>,
+        onSuccess: () =&gt;
+            qc.<span class="nm">invalidateQueries</span>({ queryKey: [<span class="str">'users'</span>] })
+    });
+}</pre></div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">authStore.ts</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="cmt">// src/store/authStore.ts</span>
+<span class="kw">interface</span> <span class="cls">AuthState</span> {
+    token: <span class="typ">string</span> | <span class="kw">null</span>;
+    user: <span class="cls">UserProfile</span> | <span class="kw">null</span>;
+    <span class="nm">setToken</span>: (t: <span class="typ">string</span>) =&gt; <span class="kw">void</span>;
+    <span class="nm">logout</span>: () =&gt; <span class="kw">void</span>;
+}
+
+<span class="kw">export const</span> <span class="nm">useAuthStore</span> = <span class="nm">create</span>&lt;<span class="cls">AuthState</span>&gt;()(
+    <span class="nm">persist</span>(
+        (set) =&gt; ({
+            token: <span class="kw">null</span>, user: <span class="kw">null</span>,
+            <span class="nm">setToken</span>: (t) =&gt; set({ token: t }),
+            <span class="nm">logout</span>: () =&gt; set({ token: <span class="kw">null</span>, user: <span class="kw">null</span> }),
+        }),
+        { name: <span class="str">'auth-storage'</span> }
+    )
+);</pre></div>
+    </div>
+  </div>
+
+  <h3>Protected Route</h3>
+  <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">code</span></div><pre class="code-block"><span class="kw">export function</span> <span class="cls">ProtectedRoute</span>() {
+    <span class="kw">const</span> { token } = <span class="nm">useAuthStore</span>();
+    <span class="kw">return</span> token ? &lt;<span class="cls">Outlet</span> /&gt; : &lt;<span class="cls">Navigate</span> to=<span class="str">"/login"</span> replace /&gt;;
+}
+
+<span class="cmt">// AppRouter.tsx</span>
+&lt;<span class="cls">Routes</span>&gt;
+  &lt;<span class="cls">Route</span> element={&lt;<span class="cls">ProtectedRoute</span> /&gt;}&gt;
+    &lt;<span class="cls">Route</span> path=<span class="str">"/"</span> element={&lt;<span class="cls">Dashboard</span> /&gt;} /&gt;
+    &lt;<span class="cls">Route</span> path=<span class="str">"/users"</span> element={&lt;<span class="cls">UsersPage</span> /&gt;} /&gt;
+  &lt;/<span class="cls">Route</span>&gt;
+  &lt;<span class="cls">Route</span> path=<span class="str">"/login"</span> element={&lt;<span class="cls">LoginPage</span> /&gt;} /&gt;
+&lt;/<span class="cls">Routes</span>&gt;</pre></div>
+</div>
+
+<!-- DATABASE -->
+<div class="panel" id="panel-database">
+  <div class="section-title">PostgreSQL — Stored Procedures & Functions</div>
+  <div class="section-sub">EF Core handles CRUD migrations · Dapper calls your stored procedures and functions</div>
+
+  <div class="grid2">
+    <div>
+      <h3>Stored Procedure (writes)</h3>
+      <div class="code-block" style="font-size:11px"><span class="cmt">-- migrations/V3__create_order_sp.sql</span>
+<span class="kw">CREATE OR REPLACE PROCEDURE</span>
+  <span class="nm">create_order</span>(
+    p_user_id  <span class="typ">UUID</span>,
+    p_items    <span class="typ">JSONB</span>,
+    OUT p_order_id <span class="typ">UUID</span>,
+    OUT p_error    <span class="typ">TEXT</span>
+  )
+<span class="kw">LANGUAGE</span> plpgsql
+<span class="kw">AS</span> $$
+<span class="kw">DECLARE</span>
+  v_total <span class="typ">NUMERIC</span> := <span class="nm">0</span>;
+<span class="kw">BEGIN</span>
+  <span class="cmt">-- Validate user exists</span>
+  <span class="kw">IF NOT EXISTS</span>(<span class="kw">SELECT</span> <span class="nm">1</span> <span class="kw">FROM</span> users
+    <span class="kw">WHERE</span> id = p_user_id) <span class="kw">THEN</span>
+    p_error := <span class="str">'User not found'</span>;
+    <span class="kw">RETURN</span>;
+  <span class="kw">END IF</span>;
+
+  <span class="cmt">-- Create order + items atomically</span>
+  p_order_id := gen_random_uuid();
+  <span class="kw">INSERT INTO</span> orders(id, user_id, status, total)
+    <span class="kw">VALUES</span>(p_order_id, p_user_id, <span class="str">'pending'</span>, v_total);
+
+  <span class="kw">INSERT INTO</span> order_items(order_id, product_id, qty)
+    <span class="kw">SELECT</span> p_order_id,
+      (item-&gt;&gt;<span class="str">'productId'</span>)::<span class="typ">UUID</span>,
+      (item-&gt;&gt;<span class="str">'qty'</span>)::<span class="typ">INT</span>
+    <span class="kw">FROM</span> jsonb_array_elements(p_items) item;
+
+  p_error := <span class="kw">NULL</span>;
+<span class="kw">EXCEPTION WHEN OTHERS THEN</span>
+  p_error := SQLERRM;
+  <span class="kw">ROLLBACK</span>;
+<span class="kw">END</span>; $$;</div>
+    </div>
+    <div>
+      <h3>Function (reads / reports)</h3>
+      <div class="code-block" style="font-size:11px"><span class="cmt">-- returns a table (used for reports)</span>
+<span class="kw">CREATE OR REPLACE FUNCTION</span>
+  <span class="nm">get_sales_report</span>(
+    p_from <span class="typ">DATE</span>,
+    p_to   <span class="typ">DATE</span>
+  )
+<span class="kw">RETURNS TABLE</span>(
+  product_name <span class="typ">TEXT</span>,
+  units_sold   <span class="typ">INT</span>,
+  revenue      <span class="typ">NUMERIC</span>
+)
+<span class="kw">LANGUAGE</span> sql
+<span class="kw">AS</span> $$
+  <span class="kw">SELECT</span>
+    p.name,
+    <span class="kw">SUM</span>(oi.qty),
+    <span class="kw">SUM</span>(oi.qty * oi.unit_price)
+  <span class="kw">FROM</span> order_items oi
+  <span class="kw">JOIN</span> products p <span class="kw">ON</span> p.id = oi.product_id
+  <span class="kw">JOIN</span> orders o  <span class="kw">ON</span> o.id = oi.order_id
+  <span class="kw">WHERE</span> o.created_at <span class="kw">BETWEEN</span> p_from <span class="kw">AND</span> p_to
+    <span class="kw">AND</span> o.status = <span class="str">'confirmed'</span>
+  <span class="kw">GROUP BY</span> p.name
+  <span class="kw">ORDER BY</span> revenue <span class="kw">DESC</span>;
+$$;</div>
+
+      <h3>Calling from Dapper (.NET)</h3>
+      <div class="code-block" style="font-size:11px"><span class="cmt">// Calling a PostgreSQL function</span>
+<span class="kw">var</span> rows = <span class="kw">await</span> conn.<span class="nm">QueryAsync</span>&lt;<span class="cls">SalesRow</span>&gt;(
+    <span class="str">"SELECT * FROM get_sales_report(@From, @To)"</span>,
+    <span class="kw">new</span> { From = from, To = to }
+);
+
+<span class="cmt">// Calling a stored procedure (OUT params)</span>
+<span class="kw">var</span> p = <span class="kw">new</span> <span class="cls">DynamicParameters</span>();
+p.<span class="nm">Add</span>(<span class="str">"p_user_id"</span>, userId);
+p.<span class="nm">Add</span>(<span class="str">"p_items"</span>, JsonSerializer.<span class="nm">Serialize</span>(items));
+p.<span class="nm">Add</span>(<span class="str">"p_order_id"</span>, dbType: <span class="cls">DbType</span>.Guid,
+    direction: <span class="cls">ParameterDirection</span>.Output);
+p.<span class="nm">Add</span>(<span class="str">"p_error"</span>, dbType: <span class="cls">DbType</span>.String,
+    direction: <span class="cls">ParameterDirection</span>.Output);
+<span class="kw">await</span> conn.<span class="nm">ExecuteAsync</span>(<span class="str">"create_order"</span>, p,
+    commandType: <span class="cls">CommandType</span>.StoredProcedure);</div>
+    </div>
+  </div>
+
+  <h3>When to use EF Core vs Dapper vs Stored Procedures</h3>
+  <table class="tbl" style="margin-top:8px">
+    <tr><th>Operation type</th><th>Tool</th><th>Why</th></tr>
+    <tr><td>CRUD (create, update, delete single entity)</td><td><code>EF Core</code></td><td>Type-safe, migrations, change tracking</td></tr>
+    <tr><td>Simple queries with filtering/sorting</td><td><code>EF Core</code></td><td>LINQ composability, clean code</td></tr>
+    <tr><td>Complex joins, reports, dashboards</td><td><code>Dapper + Function</code></td><td>Full SQL control, performance</td></tr>
+    <tr><td>Multi-step atomic writes (business transactions)</td><td><code>Stored Procedure</code></td><td>DB-level atomicity, encapsulate logic</td></tr>
+    <tr><td>Bulk inserts / batch operations</td><td><code>Dapper / EF Bulk</code></td><td>Performance — avoid row-by-row EF tracking</td></tr>
+  </table>
+</div>
+
+<!-- AUTH + JWT -->
+<div class="panel" id="panel-auth">
+  <div class="section-title">Authentication — JWT + Refresh Token</div>
+  <div class="section-sub">Full implementation: Domain entity · PostgreSQL procedures · .NET service · React integration</div>
+
+  <!-- FLOW OVERVIEW -->
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px">
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Token Flow</div>
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;font-family:var(--mono)">
+      <span style="background:var(--blue-dim);color:var(--blue);padding:4px 10px;border-radius:6px">POST /auth/login</span>
+      <span style="color:var(--text3)">→</span>
+      <span style="background:var(--purple-dim);color:var(--purple);padding:4px 10px;border-radius:6px">Validate credentials (SP)</span>
+      <span style="color:var(--text3)">→</span>
+      <span style="background:var(--amber-dim);color:var(--amber);padding:4px 10px;border-radius:6px">Issue JWT (15min) + RefreshToken (7d)</span>
+      <span style="color:var(--text3)">→</span>
+      <span style="background:var(--teal-dim);color:var(--teal);padding:4px 10px;border-radius:6px">Store RefreshToken in DB (SP)</span>
+    </div>
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;font-family:var(--mono);margin-top:8px">
+      <span style="background:var(--blue-dim);color:var(--blue);padding:4px 10px;border-radius:6px">POST /auth/refresh</span>
+      <span style="color:var(--text3)">→</span>
+      <span style="background:var(--purple-dim);color:var(--purple);padding:4px 10px;border-radius:6px">Validate RefreshToken (SP)</span>
+      <span style="color:var(--text3)">→</span>
+      <span style="background:var(--amber-dim);color:var(--amber);padding:4px 10px;border-radius:6px">Rotate: revoke old, issue new pair</span>
+      <span style="color:var(--text3)">→</span>
+      <span style="background:var(--teal-dim);color:var(--teal);padding:4px 10px;border-radius:6px">Return new JWT + RefreshToken</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1: DOMAIN ENTITY -->
+  <div class="layer open" id="la1">
+    <div class="layer-head" onclick="toggleLayer('la1')">
+      <div class="layer-dot" style="background:var(--amber)"></div>
+      <div class="layer-title">1 — Domain Entities (updated)</div>
+      <span class="layer-badge" style="background:var(--amber-dim);color:var(--amber)">User · RefreshToken · new fields</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">The <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">User</code> entity gets <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">PasswordHash</code> + <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">PasswordSalt</code> fields. A new <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">RefreshToken</code> entity holds the token string, expiry, revocation state, and a FK back to User. Both have no external dependencies.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--amber);font-weight:600;margin-bottom:6px">User.cs — updated</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">User.cs</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">User</span> : <span class="cls">BaseEntity</span>
+{
+    <span class="kw">public</span> <span class="typ">string</span>  <span class="prop">Name</span>         { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="cls">Email</span>   <span class="prop">Email</span>        { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="cls">UserRole</span> <span class="prop">Role</span>        { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="typ">string</span>  <span class="prop">PasswordHash</span> { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="typ">string</span>  <span class="prop">PasswordSalt</span> { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="typ">bool</span>    <span class="prop">IsActive</span>     { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="typ">DateTime?</span> <span class="prop">LastLoginAt</span> { <span class="kw">get; private set;</span> }
+
+    <span class="cmt">// Navigation — EF Core loads related refresh tokens</span>
+    <span class="kw">public</span> <span class="cls">ICollection</span>&lt;<span class="cls">RefreshToken</span>&gt; <span class="prop">RefreshTokens</span> { <span class="kw">get;</span> }
+        = <span class="kw">new</span> <span class="cls">List</span>&lt;<span class="cls">RefreshToken</span>&gt;();
+
+    <span class="kw">protected</span> <span class="cls">User</span>() { } <span class="cmt">// EF Core</span>
+
+    <span class="kw">public</span> <span class="cls">User</span>(<span class="typ">string</span> name, <span class="cls">Email</span> email,
+                <span class="typ">string</span> hash, <span class="typ">string</span> salt)
+    {
+        Name         = name;
+        Email        = email;
+        PasswordHash = hash;
+        PasswordSalt = salt;
+        Role         = <span class="cls">UserRole</span>.Customer;
+        IsActive     = <span class="kw">true</span>;
+    }
+
+    <span class="kw">public void</span> <span class="nm">RecordLogin</span>()
+        =&gt; LastLoginAt = <span class="cls">DateTime</span>.UtcNow;
+
+    <span class="kw">public void</span> <span class="nm">Deactivate</span>()
+    {
+        IsActive = <span class="kw">false</span>;
+        <span class="nm">RaiseDomainEvent</span>(<span class="kw">new</span> <span class="cls">UserDeactivatedEvent</span>(Id));
+    }
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--amber);font-weight:600;margin-bottom:6px">RefreshToken.cs — new entity</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">RefreshToken.cs</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">RefreshToken</span> : <span class="cls">BaseEntity</span>
+{
+    <span class="kw">public</span> <span class="typ">Guid</span>      <span class="prop">UserId</span>     { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="typ">string</span>    <span class="prop">Token</span>      { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="typ">DateTime</span> <span class="prop">ExpiresAt</span>  { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="typ">DateTime?</span> <span class="prop">RevokedAt</span>  { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="typ">string?</span>   <span class="prop">ReplacedBy</span> { <span class="kw">get; private set;</span> }
+    <span class="kw">public</span> <span class="typ">string</span>    <span class="prop">CreatedByIp</span>{ <span class="kw">get; private set;</span> }
+
+    <span class="kw">public</span> <span class="typ">bool</span> <span class="prop">IsExpired</span>  =&gt; <span class="cls">DateTime</span>.UtcNow &gt;= ExpiresAt;
+    <span class="kw">public</span> <span class="typ">bool</span> <span class="prop">IsRevoked</span>  =&gt; RevokedAt != <span class="kw">null</span>;
+    <span class="kw">public</span> <span class="typ">bool</span> <span class="prop">IsActive</span>   =&gt; !IsRevoked &amp;&amp; !IsExpired;
+
+    <span class="kw">public</span> <span class="cls">User</span> <span class="prop">User</span> { <span class="kw">get; private set;</span> } = <span class="kw">null</span>!;
+
+    <span class="kw">protected</span> <span class="cls">RefreshToken</span>() { }
+
+    <span class="kw">public</span> <span class="cls">RefreshToken</span>(<span class="typ">Guid</span> userId, <span class="typ">string</span> token,
+                        <span class="typ">string</span> ip, <span class="typ">int</span> daysValid = 7)
+    {
+        UserId      = userId;
+        Token       = token;
+        CreatedByIp = ip;
+        ExpiresAt   = <span class="cls">DateTime</span>.UtcNow.AddDays(daysValid);
+    }
+
+    <span class="kw">public void</span> <span class="nm">Revoke</span>(<span class="typ">string?</span> replacedByToken = <span class="kw">null</span>)
+    {
+        RevokedAt  = <span class="cls">DateTime</span>.UtcNow;
+        ReplacedBy = replacedByToken;
+    }
+}</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: POSTGRESQL -->
+  <div class="layer open" id="la2">
+    <div class="layer-head" onclick="toggleLayer('la2')">
+      <div class="layer-dot" style="background:var(--teal)"></div>
+      <div class="layer-title">2 — PostgreSQL: Procedures &amp; Functions</div>
+      <span class="layer-badge" style="background:var(--teal-dim);color:var(--teal)">login_user · save_refresh_token · validate_refresh_token · revoke_token · get_user_by_id</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">All auth DB operations are encapsulated in PostgreSQL stored procedures (writes) and functions (reads). Dapper calls these from the Infrastructure layer. This keeps complex credential and token logic in a single, auditable place at the database level.</div>
+
+      <div style="font-size:12px;color:var(--teal);font-weight:600;margin-bottom:6px">Schema — users &amp; refresh_tokens tables</div>
+      <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">V1__auth_schema.sql</span><span class="code-lang" style="margin-left:8px">SQL</span></div><pre class="code-block"><span class="cmt">-- Users table (updated with auth fields)</span>
+<span class="kw">CREATE TABLE</span> users (
+    id              <span class="typ">UUID</span>        <span class="kw">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    name            <span class="typ">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,
+    email           <span class="typ">VARCHAR</span>(255) <span class="kw">NOT NULL UNIQUE</span>,
+    password_hash   <span class="typ">TEXT</span>        <span class="kw">NOT NULL</span>,
+    password_salt   <span class="typ">TEXT</span>        <span class="kw">NOT NULL</span>,
+    role            <span class="typ">VARCHAR</span>(20)  <span class="kw">NOT NULL DEFAULT</span> <span class="str">'Customer'</span>,
+    is_active       <span class="typ">BOOLEAN</span>     <span class="kw">NOT NULL DEFAULT TRUE</span>,
+    last_login_at   <span class="typ">TIMESTAMPTZ</span>,
+    created_at      <span class="typ">TIMESTAMPTZ</span> <span class="kw">NOT NULL DEFAULT NOW</span>(),
+    updated_at      <span class="typ">TIMESTAMPTZ</span>
+);
+
+<span class="cmt">-- Refresh tokens table</span>
+<span class="kw">CREATE TABLE</span> refresh_tokens (
+    id              <span class="typ">UUID</span>        <span class="kw">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    user_id         <span class="typ">UUID</span>        <span class="kw">NOT NULL REFERENCES</span> users(id) <span class="kw">ON DELETE CASCADE</span>,
+    token           <span class="typ">TEXT</span>        <span class="kw">NOT NULL UNIQUE</span>,
+    expires_at      <span class="typ">TIMESTAMPTZ</span> <span class="kw">NOT NULL</span>,
+    revoked_at      <span class="typ">TIMESTAMPTZ</span>,
+    replaced_by     <span class="typ">TEXT</span>,
+    created_by_ip   <span class="typ">VARCHAR</span>(45) <span class="kw">NOT NULL</span>,
+    created_at      <span class="typ">TIMESTAMPTZ</span> <span class="kw">NOT NULL DEFAULT NOW</span>()
+);
+
+<span class="kw">CREATE INDEX</span> idx_refresh_tokens_user_id <span class="kw">ON</span> refresh_tokens(user_id);
+<span class="kw">CREATE INDEX</span> idx_refresh_tokens_token   <span class="kw">ON</span> refresh_tokens(token);</pre></div>
+
+      <div style="font-size:12px;color:var(--teal);font-weight:600;margin:16px 0 6px">Stored Procedure — login_user (validates credentials + records login)</div>
+      <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">V2__sp_login_user.sql</span><span class="code-lang" style="margin-left:8px">SQL</span></div><pre class="code-block"><span class="kw">CREATE OR REPLACE PROCEDURE</span> login_user(
+    p_email         <span class="typ">VARCHAR</span>,
+    <span class="kw">OUT</span> p_user_id   <span class="typ">UUID</span>,
+    <span class="kw">OUT</span> p_hash      <span class="typ">TEXT</span>,
+    <span class="kw">OUT</span> p_salt      <span class="typ">TEXT</span>,
+    <span class="kw">OUT</span> p_role      <span class="typ">VARCHAR</span>,
+    <span class="kw">OUT</span> p_is_active <span class="typ">BOOLEAN</span>,
+    <span class="kw">OUT</span> p_error     <span class="typ">TEXT</span>
+)
+<span class="kw">LANGUAGE</span> plpgsql
+<span class="kw">AS</span> $$
+<span class="kw">BEGIN</span>
+    <span class="cmt">-- Fetch user row by email</span>
+    <span class="kw">SELECT</span> id, password_hash, password_salt, role, is_active
+    <span class="kw">INTO</span>   p_user_id, p_hash, p_salt, p_role, p_is_active
+    <span class="kw">FROM</span>   users
+    <span class="kw">WHERE</span>  email = <span class="cls">LOWER</span>(p_email);
+
+    <span class="kw">IF NOT FOUND THEN</span>
+        p_error := <span class="str">'user_not_found'</span>; <span class="kw">RETURN</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="kw">IF NOT</span> p_is_active <span class="kw">THEN</span>
+        p_error := <span class="str">'account_inactive'</span>; <span class="kw">RETURN</span>;
+    <span class="kw">END IF</span>;
+
+    <span class="cmt">-- Record last login timestamp</span>
+    <span class="kw">UPDATE</span> users <span class="kw">SET</span>
+        last_login_at = <span class="cls">NOW</span>(),
+        updated_at    = <span class="cls">NOW</span>()
+    <span class="kw">WHERE</span> id = p_user_id;
+
+    p_error := <span class="kw">NULL</span>; <span class="cmt">-- success</span>
+<span class="kw">EXCEPTION WHEN OTHERS THEN</span>
+    p_error := <span class="cls">SQLERRM</span>;
+<span class="kw">END</span>;
+$$;</pre></div>
+
+      <div class="grid2" style="margin-top:16px">
+        <div>
+          <div style="font-size:12px;color:var(--teal);font-weight:600;margin-bottom:6px">Stored Procedure — save_refresh_token</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">V3__sp_save_refresh_token.sql</span><span class="code-lang" style="margin-left:8px">SQL</span></div><pre class="code-block"><span class="kw">CREATE OR REPLACE PROCEDURE</span> save_refresh_token(
+    p_user_id   <span class="typ">UUID</span>,
+    p_token     <span class="typ">TEXT</span>,
+    p_ip        <span class="typ">VARCHAR</span>,
+    p_days      <span class="typ">INT</span> <span class="kw">DEFAULT</span> 7,
+    <span class="kw">OUT</span> p_error <span class="typ">TEXT</span>
+)
+<span class="kw">LANGUAGE</span> plpgsql <span class="kw">AS</span> $$
+<span class="kw">BEGIN</span>
+    <span class="kw">INSERT INTO</span> refresh_tokens
+        (user_id, token, expires_at, created_by_ip)
+    <span class="kw">VALUES</span>
+        (p_user_id, p_token,
+         <span class="cls">NOW</span>() + (p_days || <span class="str">' days'</span>)::<span class="typ">INTERVAL</span>,
+         p_ip);
+    p_error := <span class="kw">NULL</span>;
+<span class="kw">EXCEPTION WHEN OTHERS THEN</span>
+    p_error := <span class="cls">SQLERRM</span>;
+<span class="kw">END</span>;
+$$;</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--teal);font-weight:600;margin-bottom:6px">Stored Procedure — revoke_refresh_token</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">V4__sp_revoke_refresh_token.sql</span><span class="code-lang" style="margin-left:8px">SQL</span></div><pre class="code-block"><span class="kw">CREATE OR REPLACE PROCEDURE</span> revoke_refresh_token(
+    p_token       <span class="typ">TEXT</span>,
+    p_replaced_by <span class="typ">TEXT</span>    <span class="kw">DEFAULT NULL</span>,
+    <span class="kw">OUT</span> p_error   <span class="typ">TEXT</span>
+)
+<span class="kw">LANGUAGE</span> plpgsql <span class="kw">AS</span> $$
+<span class="kw">BEGIN</span>
+    <span class="kw">UPDATE</span> refresh_tokens
+    <span class="kw">SET</span>
+        revoked_at  = <span class="cls">NOW</span>(),
+        replaced_by = p_replaced_by
+    <span class="kw">WHERE</span>  token       = p_token
+      <span class="kw">AND</span>  revoked_at <span class="kw">IS NULL</span>;
+
+    <span class="kw">IF NOT FOUND THEN</span>
+        p_error := <span class="str">'token_not_found'</span>;
+    <span class="kw">ELSE</span>
+        p_error := <span class="kw">NULL</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">EXCEPTION WHEN OTHERS THEN</span>
+    p_error := <span class="cls">SQLERRM</span>;
+<span class="kw">END</span>;
+$$;</pre></div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:16px">
+        <div>
+          <div style="font-size:12px;color:var(--teal);font-weight:600;margin-bottom:6px">Function — validate_refresh_token (read)</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">V5__fn_validate_refresh_token.sql</span><span class="code-lang" style="margin-left:8px">SQL</span></div><pre class="code-block"><span class="kw">CREATE OR REPLACE FUNCTION</span> validate_refresh_token(
+    p_token <span class="typ">TEXT</span>
+)
+<span class="kw">RETURNS TABLE</span>(
+    user_id     <span class="typ">UUID</span>,
+    role        <span class="typ">VARCHAR</span>,
+    is_active   <span class="typ">BOOLEAN</span>,
+    token_valid <span class="typ">BOOLEAN</span>,
+    error_code  <span class="typ">TEXT</span>
+)
+<span class="kw">LANGUAGE</span> plpgsql <span class="kw">AS</span> $$
+<span class="kw">BEGIN</span>
+    <span class="kw">RETURN QUERY</span>
+    <span class="kw">SELECT</span>
+        u.id,
+        u.role,
+        u.is_active,
+        <span class="cmt">-- valid = not revoked AND not expired AND user is active</span>
+        (rt.revoked_at <span class="kw">IS NULL</span>
+            <span class="kw">AND</span> rt.expires_at &gt; <span class="cls">NOW</span>()
+            <span class="kw">AND</span> u.is_active) <span class="kw">AS</span> token_valid,
+        <span class="kw">CASE</span>
+            <span class="kw">WHEN</span> rt.id <span class="kw">IS NULL</span>          <span class="kw">THEN</span> <span class="str">'token_not_found'</span>
+            <span class="kw">WHEN</span> rt.revoked_at <span class="kw">IS NOT NULL</span> <span class="kw">THEN</span> <span class="str">'token_revoked'</span>
+            <span class="kw">WHEN</span> rt.expires_at &lt;= <span class="cls">NOW</span>()  <span class="kw">THEN</span> <span class="str">'token_expired'</span>
+            <span class="kw">WHEN NOT</span> u.is_active          <span class="kw">THEN</span> <span class="str">'account_inactive'</span>
+            <span class="kw">ELSE NULL</span>
+        <span class="kw">END</span> <span class="kw">AS</span> error_code
+    <span class="kw">FROM</span>  refresh_tokens rt
+    <span class="kw">JOIN</span>  users u <span class="kw">ON</span> u.id = rt.user_id
+    <span class="kw">WHERE</span> rt.token = p_token;
+<span class="kw">END</span>;
+$$;</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--teal);font-weight:600;margin-bottom:6px">Function — get_user_by_id (read)</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">V6__fn_get_user_by_id.sql</span><span class="code-lang" style="margin-left:8px">SQL</span></div><pre class="code-block"><span class="kw">CREATE OR REPLACE FUNCTION</span> get_user_by_id(
+    p_user_id <span class="typ">UUID</span>
+)
+<span class="kw">RETURNS TABLE</span>(
+    id            <span class="typ">UUID</span>,
+    name          <span class="typ">VARCHAR</span>,
+    email         <span class="typ">VARCHAR</span>,
+    role          <span class="typ">VARCHAR</span>,
+    is_active     <span class="typ">BOOLEAN</span>,
+    last_login_at <span class="typ">TIMESTAMPTZ</span>,
+    created_at    <span class="typ">TIMESTAMPTZ</span>
+)
+<span class="kw">LANGUAGE</span> sql <span class="kw">AS</span> $$
+    <span class="kw">SELECT</span>
+        id, name, email, role,
+        is_active, last_login_at, created_at
+    <span class="kw">FROM</span>  users
+    <span class="kw">WHERE</span> id = p_user_id
+      <span class="kw">AND</span>  is_active = <span class="kw">TRUE</span>;
+$$;</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: APPLICATION LAYER -->
+  <div class="layer open" id="la3">
+    <div class="layer-head" onclick="toggleLayer('la3')">
+      <div class="layer-dot" style="background:var(--purple)"></div>
+      <div class="layer-title">3 — Application Layer: Commands &amp; Interfaces</div>
+      <span class="layer-badge" style="background:var(--purple-dim);color:var(--purple)">LoginCommand · RefreshTokenCommand · IAuthRepository · ITokenService</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Two CQRS Commands handle auth: <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">LoginCommand</code> validates credentials via the stored procedure and issues tokens. <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">RefreshTokenCommand</code> validates and rotates the token pair. Both use interfaces defined here and implemented in Infrastructure.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--purple);font-weight:600;margin-bottom:6px">LoginCommand + Handler</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">LoginCommand.cs</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="cmt">// ── Command ─────────────────────────────────</span>
+<span class="kw">public record</span> <span class="cls">LoginCommand</span>(
+    <span class="typ">string</span> <span class="prop">Email</span>,
+    <span class="typ">string</span> <span class="prop">Password</span>,
+    <span class="typ">string</span> <span class="prop">IpAddress</span>
+) : <span class="cls">IRequest</span>&lt;<span class="cls">Result</span>&lt;<span class="cls">AuthResponse</span>&gt;&gt;;
+
+<span class="cmt">// ── Response DTO ─────────────────────────────</span>
+<span class="kw">public record</span> <span class="cls">AuthResponse</span>(
+    <span class="typ">string</span> <span class="prop">AccessToken</span>,
+    <span class="typ">string</span> <span class="prop">RefreshToken</span>,
+    <span class="typ">DateTime</span> <span class="prop">AccessTokenExpiry</span>,
+    <span class="cls">UserDto</span> <span class="prop">User</span>
+);
+
+<span class="cmt">// ── Handler ──────────────────────────────────</span>
+<span class="kw">public class</span> <span class="cls">LoginCommandHandler</span>
+    : <span class="cls">IRequestHandler</span>&lt;<span class="cls">LoginCommand</span>, <span class="cls">Result</span>&lt;<span class="cls">AuthResponse</span>&gt;&gt;
+{
+    <span class="kw">private readonly</span> <span class="cls">IAuthRepository</span> _authRepo;
+    <span class="kw">private readonly</span> <span class="cls">ITokenService</span>   _tokens;
+    <span class="kw">private readonly</span> <span class="cls">IPasswordHasher</span> _hasher;
+
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">Result</span>&lt;<span class="cls">AuthResponse</span>&gt;&gt; <span class="nm">Handle</span>(
+        <span class="cls">LoginCommand</span> cmd, <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="cmt">// 1. Call PostgreSQL SP — returns hash+salt+role</span>
+        <span class="kw">var</span> creds = <span class="kw">await</span> _authRepo
+            .<span class="nm">GetCredentialsByEmailAsync</span>(cmd.Email, ct);
+
+        <span class="kw">if</span> (creds == <span class="kw">null</span>)
+            <span class="kw">return</span> <span class="cls">Result</span>.Failure&lt;<span class="cls">AuthResponse</span>&gt;(
+                <span class="str">"Invalid credentials"</span>);
+
+        <span class="cmt">// 2. Verify password against stored hash+salt</span>
+        <span class="kw">if</span> (!_hasher.<span class="nm">Verify</span>(cmd.Password,
+                creds.Hash, creds.Salt))
+            <span class="kw">return</span> <span class="cls">Result</span>.Failure&lt;<span class="cls">AuthResponse</span>&gt;(
+                <span class="str">"Invalid credentials"</span>);
+
+        <span class="cmt">// 3. Issue JWT access token (15 min)</span>
+        <span class="kw">var</span> jwt = _tokens.<span class="nm">GenerateAccessToken</span>(
+            creds.UserId, creds.Email, creds.Role);
+
+        <span class="cmt">// 4. Issue refresh token (7 days)</span>
+        <span class="kw">var</span> refresh = _tokens.<span class="nm">GenerateRefreshToken</span>();
+
+        <span class="cmt">// 5. Persist refresh token via SP</span>
+        <span class="kw">await</span> _authRepo.<span class="nm">SaveRefreshTokenAsync</span>(
+            creds.UserId, refresh, cmd.IpAddress, ct);
+
+        <span class="cmt">// 6. Record last login (SP side effect)</span>
+        <span class="kw">var</span> user = <span class="kw">await</span> _authRepo
+            .<span class="nm">GetUserByIdAsync</span>(creds.UserId, ct);
+
+        <span class="kw">return</span> <span class="cls">Result</span>.Success(<span class="kw">new</span> <span class="cls">AuthResponse</span>(
+            jwt.Token, refresh,
+            jwt.Expiry, user!));
+    }
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--purple);font-weight:600;margin-bottom:6px">RefreshTokenCommand + Handler</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">RefreshTokenCommand.cs</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="kw">public record</span> <span class="cls">RefreshTokenCommand</span>(
+    <span class="typ">string</span> <span class="prop">RefreshToken</span>,
+    <span class="typ">string</span> <span class="prop">IpAddress</span>
+) : <span class="cls">IRequest</span>&lt;<span class="cls">Result</span>&lt;<span class="cls">AuthResponse</span>&gt;&gt;;
+
+<span class="kw">public class</span> <span class="cls">RefreshTokenCommandHandler</span>
+    : <span class="cls">IRequestHandler</span>&lt;<span class="cls">RefreshTokenCommand</span>,
+                       <span class="cls">Result</span>&lt;<span class="cls">AuthResponse</span>&gt;&gt;
+{
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">Result</span>&lt;<span class="cls">AuthResponse</span>&gt;&gt; <span class="nm">Handle</span>(
+        <span class="cls">RefreshTokenCommand</span> cmd, <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="cmt">// 1. Validate token via PostgreSQL function</span>
+        <span class="kw">var</span> validation = <span class="kw">await</span> _authRepo
+            .<span class="nm">ValidateRefreshTokenAsync</span>(cmd.RefreshToken, ct);
+
+        <span class="kw">if</span> (validation == <span class="kw">null</span> || !validation.TokenValid)
+            <span class="kw">return</span> <span class="cls">Result</span>.Failure&lt;<span class="cls">AuthResponse</span>&gt;(
+                validation?.ErrorCode ?? <span class="str">"invalid_token"</span>);
+
+        <span class="cmt">// 2. Generate new token pair (rotation)</span>
+        <span class="kw">var</span> newJwt     = _tokens.<span class="nm">GenerateAccessToken</span>(
+            validation.UserId,
+            validation.Email,
+            validation.Role);
+        <span class="kw">var</span> newRefresh = _tokens.<span class="nm">GenerateRefreshToken</span>();
+
+        <span class="cmt">// 3. Revoke old token (SP), save new (SP)</span>
+        <span class="kw">await</span> _authRepo.<span class="nm">RevokeRefreshTokenAsync</span>(
+            cmd.RefreshToken, newRefresh, ct);
+        <span class="kw">await</span> _authRepo.<span class="nm">SaveRefreshTokenAsync</span>(
+            validation.UserId, newRefresh,
+            cmd.IpAddress, ct);
+
+        <span class="kw">var</span> user = <span class="kw">await</span> _authRepo
+            .<span class="nm">GetUserByIdAsync</span>(validation.UserId, ct);
+
+        <span class="kw">return</span> <span class="cls">Result</span>.Success(<span class="kw">new</span> <span class="cls">AuthResponse</span>(
+            newJwt.Token, newRefresh,
+            newJwt.Expiry, user!));
+    }
+}</pre></div>
+
+          <div style="font-size:12px;color:var(--purple);font-weight:600;margin:12px 0 6px">Interfaces (Application/Interfaces/)</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">IAuthRepository.cs + ITokenService.cs</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="cmt">// IAuthRepository — implemented by Dapper in Infra</span>
+<span class="kw">public interface</span> <span class="cls">IAuthRepository</span>
+{
+    <span class="cls">Task</span>&lt;<span class="cls">UserCredentialsDto</span>?&gt; <span class="nm">GetCredentialsByEmailAsync</span>(
+        <span class="typ">string</span> email, <span class="cls">CancellationToken</span> ct);
+    <span class="cls">Task</span>&lt;<span class="cls">UserDto</span>?&gt; <span class="nm">GetUserByIdAsync</span>(
+        <span class="typ">Guid</span> id, <span class="cls">CancellationToken</span> ct);
+    <span class="cls">Task</span> <span class="nm">SaveRefreshTokenAsync</span>(
+        <span class="typ">Guid</span> userId, <span class="typ">string</span> token,
+        <span class="typ">string</span> ip, <span class="cls">CancellationToken</span> ct);
+    <span class="cls">Task</span>&lt;<span class="cls">TokenValidationDto</span>?&gt; <span class="nm">ValidateRefreshTokenAsync</span>(
+        <span class="typ">string</span> token, <span class="cls">CancellationToken</span> ct);
+    <span class="cls">Task</span> <span class="nm">RevokeRefreshTokenAsync</span>(
+        <span class="typ">string</span> token, <span class="typ">string</span>? replacedBy,
+        <span class="cls">CancellationToken</span> ct);
+}
+
+<span class="cmt">// ITokenService — generates JWT &amp; refresh tokens</span>
+<span class="kw">public interface</span> <span class="cls">ITokenService</span>
+{
+    <span class="cls">JwtResult</span> <span class="nm">GenerateAccessToken</span>(
+        <span class="typ">Guid</span> userId, <span class="typ">string</span> email, <span class="typ">string</span> role);
+    <span class="typ">string</span>    <span class="nm">GenerateRefreshToken</span>();
+    <span class="cls">ClaimsPrincipal</span>? <span class="nm">GetPrincipalFromExpiredToken</span>(
+        <span class="typ">string</span> token);
+}
+
+<span class="kw">public record</span> <span class="cls">JwtResult</span>(<span class="typ">string</span> <span class="prop">Token</span>, <span class="typ">DateTime</span> <span class="prop">Expiry</span>);</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: INFRASTRUCTURE -->
+  <div class="layer open" id="la4">
+    <div class="layer-head" onclick="toggleLayer('la4')">
+      <div class="layer-dot" style="background:var(--coral)"></div>
+      <div class="layer-title">4 — Infrastructure: Dapper Auth Repository + Token Service</div>
+      <span class="layer-badge" style="background:var(--coral-dim);color:var(--coral)">AuthRepository (Dapper) · JwtTokenService · PasswordHasher</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">The concrete implementations. <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">AuthRepository</code> uses Dapper to call every PostgreSQL stored procedure and function — no EF Core here, pure SQL control. <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">JwtTokenService</code> generates signed JWTs with claims and produces cryptographically random refresh tokens.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--coral);font-weight:600;margin-bottom:6px">AuthRepository.cs — Dapper calls every SP/Fn</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">AuthRepository.cs</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">AuthRepository</span> : <span class="cls">IAuthRepository</span>
+{
+    <span class="kw">private readonly</span> <span class="typ">string</span> _conn;
+    <span class="kw">public</span> <span class="cls">AuthRepository</span>(<span class="cls">IConfiguration</span> cfg)
+        =&gt; _conn = cfg.GetConnectionString(<span class="str">"DefaultConnection"</span>)!;
+
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">UserCredentialsDto</span>?&gt;
+        <span class="nm">GetCredentialsByEmailAsync</span>(<span class="typ">string</span> email, <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="kw">using var</span> conn = <span class="kw">new</span> <span class="cls">NpgsqlConnection</span>(_conn);
+        <span class="kw">var</span> p = <span class="kw">new</span> <span class="cls">DynamicParameters</span>();
+        p.<span class="nm">Add</span>(<span class="str">"p_email"</span>,     email);
+        p.<span class="nm">Add</span>(<span class="str">"p_user_id"</span>,  dbType: <span class="cls">DbType</span>.Guid,   direction: <span class="cls">ParameterDirection</span>.Output);
+        p.<span class="nm">Add</span>(<span class="str">"p_hash"</span>,     dbType: <span class="cls">DbType</span>.String, direction: <span class="cls">ParameterDirection</span>.Output);
+        p.<span class="nm">Add</span>(<span class="str">"p_salt"</span>,     dbType: <span class="cls">DbType</span>.String, direction: <span class="cls">ParameterDirection</span>.Output);
+        p.<span class="nm">Add</span>(<span class="str">"p_role"</span>,     dbType: <span class="cls">DbType</span>.String, direction: <span class="cls">ParameterDirection</span>.Output);
+        p.<span class="nm">Add</span>(<span class="str">"p_is_active"</span>,dbType: <span class="cls">DbType</span>.Boolean,direction: <span class="cls">ParameterDirection</span>.Output);
+        p.<span class="nm">Add</span>(<span class="str">"p_error"</span>,    dbType: <span class="cls">DbType</span>.String, direction: <span class="cls">ParameterDirection</span>.Output);
+
+        <span class="kw">await</span> conn.<span class="nm">ExecuteAsync</span>(<span class="str">"login_user"</span>, p,
+            commandType: <span class="cls">CommandType</span>.StoredProcedure);
+
+        <span class="kw">var</span> error = p.<span class="nm">Get</span>&lt;<span class="typ">string?</span>&gt;(<span class="str">"p_error"</span>);
+        <span class="kw">if</span> (error != <span class="kw">null</span>) <span class="kw">return null</span>;
+
+        <span class="kw">return new</span> <span class="cls">UserCredentialsDto</span>(
+            p.<span class="nm">Get</span>&lt;<span class="typ">Guid</span>&gt;(<span class="str">"p_user_id"</span>),
+            email,
+            p.<span class="nm">Get</span>&lt;<span class="typ">string</span>&gt;(<span class="str">"p_hash"</span>),
+            p.<span class="nm">Get</span>&lt;<span class="typ">string</span>&gt;(<span class="str">"p_salt"</span>),
+            p.<span class="nm">Get</span>&lt;<span class="typ">string</span>&gt;(<span class="str">"p_role"</span>)
+        );
+    }
+
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">TokenValidationDto</span>?&gt;
+        <span class="nm">ValidateRefreshTokenAsync</span>(<span class="typ">string</span> token, <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="kw">using var</span> conn = <span class="kw">new</span> <span class="cls">NpgsqlConnection</span>(_conn);
+        <span class="cmt">// Calls PostgreSQL FUNCTION (not procedure) — returns a table row</span>
+        <span class="kw">return await</span> conn.<span class="nm">QuerySingleOrDefaultAsync</span>&lt;<span class="cls">TokenValidationDto</span>&gt;(
+            <span class="str">"SELECT * FROM validate_refresh_token(@Token)"</span>,
+            <span class="kw">new</span> { Token = token });
+    }
+
+    <span class="kw">public async</span> <span class="cls">Task</span> <span class="nm">SaveRefreshTokenAsync</span>(
+        <span class="typ">Guid</span> userId, <span class="typ">string</span> token,
+        <span class="typ">string</span> ip, <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="kw">using var</span> conn = <span class="kw">new</span> <span class="cls">NpgsqlConnection</span>(_conn);
+        <span class="kw">var</span> p = <span class="kw">new</span> <span class="cls">DynamicParameters</span>();
+        p.<span class="nm">Add</span>(<span class="str">"p_user_id"</span>, userId);
+        p.<span class="nm">Add</span>(<span class="str">"p_token"</span>,   token);
+        p.<span class="nm">Add</span>(<span class="str">"p_ip"</span>,      ip);
+        p.<span class="nm">Add</span>(<span class="str">"p_error"</span>,   dbType: <span class="cls">DbType</span>.String,
+                           direction: <span class="cls">ParameterDirection</span>.Output);
+        <span class="kw">await</span> conn.<span class="nm">ExecuteAsync</span>(<span class="str">"save_refresh_token"</span>, p,
+            commandType: <span class="cls">CommandType</span>.StoredProcedure);
+    }
+
+    <span class="kw">public async</span> <span class="cls">Task</span> <span class="nm">RevokeRefreshTokenAsync</span>(
+        <span class="typ">string</span> token, <span class="typ">string</span>? replacedBy, <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="kw">using var</span> conn = <span class="kw">new</span> <span class="cls">NpgsqlConnection</span>(_conn);
+        <span class="kw">var</span> p = <span class="kw">new</span> <span class="cls">DynamicParameters</span>();
+        p.<span class="nm">Add</span>(<span class="str">"p_token"</span>,       token);
+        p.<span class="nm">Add</span>(<span class="str">"p_replaced_by"</span>, replacedBy);
+        p.<span class="nm">Add</span>(<span class="str">"p_error"</span>,       dbType: <span class="cls">DbType</span>.String,
+                               direction: <span class="cls">ParameterDirection</span>.Output);
+        <span class="kw">await</span> conn.<span class="nm">ExecuteAsync</span>(<span class="str">"revoke_refresh_token"</span>, p,
+            commandType: <span class="cls">CommandType</span>.StoredProcedure);
+    }
+
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">UserDto</span>?&gt; <span class="nm">GetUserByIdAsync</span>(
+        <span class="typ">Guid</span> id, <span class="cls">CancellationToken</span> ct)
+    {
+        <span class="kw">using var</span> conn = <span class="kw">new</span> <span class="cls">NpgsqlConnection</span>(_conn);
+        <span class="kw">return await</span> conn.<span class="nm">QuerySingleOrDefaultAsync</span>&lt;<span class="cls">UserDto</span>&gt;(
+            <span class="str">"SELECT * FROM get_user_by_id(@Id)"</span>,
+            <span class="kw">new</span> { Id = id });
+    }
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--coral);font-weight:600;margin-bottom:6px">JwtTokenService.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">JwtTokenService.cs</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">JwtTokenService</span> : <span class="cls">ITokenService</span>
+{
+    <span class="kw">private readonly</span> <span class="cls">JwtSettings</span> _settings;
+
+    <span class="kw">public</span> <span class="cls">JwtResult</span> <span class="nm">GenerateAccessToken</span>(
+        <span class="typ">Guid</span> userId, <span class="typ">string</span> email, <span class="typ">string</span> role)
+    {
+        <span class="kw">var</span> key = <span class="kw">new</span> <span class="cls">SymmetricSecurityKey</span>(
+            <span class="cls">Encoding</span>.UTF8.<span class="nm">GetBytes</span>(_settings.Secret));
+
+        <span class="kw">var</span> claims = <span class="kw">new</span>[]
+        {
+            <span class="kw">new</span> <span class="cls">Claim</span>(<span class="cls">JwtRegisteredClaimNames</span>.Sub,
+                userId.ToString()),
+            <span class="kw">new</span> <span class="cls">Claim</span>(<span class="cls">JwtRegisteredClaimNames</span>.Email,
+                email),
+            <span class="kw">new</span> <span class="cls">Claim</span>(<span class="cls">JwtRegisteredClaimNames</span>.Jti,
+                <span class="cls">Guid</span>.NewGuid().ToString()),
+            <span class="kw">new</span> <span class="cls">Claim</span>(<span class="cls">ClaimTypes</span>.Role, role),
+        };
+
+        <span class="kw">var</span> expiry = <span class="cls">DateTime</span>.UtcNow
+            .AddMinutes(_settings.AccessTokenMinutes); <span class="cmt">// 15</span>
+
+        <span class="kw">var</span> token = <span class="kw">new</span> <span class="cls">JwtSecurityToken</span>(
+            issuer:             _settings.Issuer,
+            audience:           _settings.Audience,
+            claims:             claims,
+            expires:            expiry,
+            signingCredentials: <span class="kw">new</span> <span class="cls">SigningCredentials</span>(
+                key, <span class="cls">SecurityAlgorithms</span>.HmacSha256));
+
+        <span class="kw">return new</span> <span class="cls">JwtResult</span>(
+            <span class="kw">new</span> <span class="cls">JwtSecurityTokenHandler</span>().<span class="nm">WriteToken</span>(token),
+            expiry);
+    }
+
+    <span class="kw">public</span> <span class="typ">string</span> <span class="nm">GenerateRefreshToken</span>()
+    {
+        <span class="cmt">// Cryptographically secure random bytes → base64url</span>
+        <span class="kw">var</span> bytes = <span class="cls">RandomNumberGenerator</span>.<span class="nm">GetBytes</span>(64);
+        <span class="kw">return</span> <span class="cls">Convert</span>.<span class="nm">ToBase64String</span>(bytes);
+    }
+
+    <span class="kw">public</span> <span class="cls">ClaimsPrincipal</span>? <span class="nm">GetPrincipalFromExpiredToken</span>(
+        <span class="typ">string</span> token)
+    {
+        <span class="kw">var</span> key = <span class="kw">new</span> <span class="cls">SymmetricSecurityKey</span>(
+            <span class="cls">Encoding</span>.UTF8.<span class="nm">GetBytes</span>(_settings.Secret));
+        <span class="kw">var</span> validation = <span class="kw">new</span> <span class="cls">TokenValidationParameters</span>
+        {
+            <span class="prop">ValidateIssuerSigningKey</span> = <span class="kw">true</span>,
+            <span class="prop">IssuerSigningKey</span>         = key,
+            <span class="prop">ValidateIssuer</span>           = <span class="kw">false</span>,
+            <span class="prop">ValidateAudience</span>         = <span class="kw">false</span>,
+            <span class="cmt">// Allow expired tokens — used only for claim extraction</span>
+            <span class="prop">ValidateLifetime</span>         = <span class="kw">false</span>,
+        };
+        <span class="kw">return new</span> <span class="cls">JwtSecurityTokenHandler</span>()
+            .<span class="nm">ValidateToken</span>(token, validation, <span class="kw">out</span> _);
+    }
+}</pre></div>
+
+          <div style="font-size:12px;color:var(--coral);font-weight:600;margin:12px 0 6px">PasswordHasher.cs — PBKDF2</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">PasswordHasher.cs</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">PasswordHasher</span> : <span class="cls">IPasswordHasher</span>
+{
+    <span class="kw">private const int</span> <span class="prop">Iterations</span> = 100_000;
+    <span class="kw">private const int</span> <span class="prop">SaltSize</span>   = 16;
+    <span class="kw">private const int</span> <span class="prop">HashSize</span>   = 32;
+
+    <span class="kw">public</span> (<span class="typ">string</span> Hash, <span class="typ">string</span> Salt) <span class="nm">Hash</span>(<span class="typ">string</span> password)
+    {
+        <span class="kw">var</span> salt = <span class="cls">RandomNumberGenerator</span>.<span class="nm">GetBytes</span>(<span class="prop">SaltSize</span>);
+        <span class="kw">var</span> hash = <span class="cls">Rfc2898DeriveBytes</span>.<span class="nm">Pbkdf2</span>(
+            <span class="cls">Encoding</span>.UTF8.<span class="nm">GetBytes</span>(password),
+            salt, <span class="prop">Iterations</span>,
+            <span class="cls">HashAlgorithmName</span>.SHA256, <span class="prop">HashSize</span>);
+        <span class="kw">return</span> (
+            <span class="cls">Convert</span>.<span class="nm">ToBase64String</span>(hash),
+            <span class="cls">Convert</span>.<span class="nm">ToBase64String</span>(salt));
+    }
+
+    <span class="kw">public</span> <span class="typ">bool</span> <span class="nm">Verify</span>(<span class="typ">string</span> password,
+                       <span class="typ">string</span> storedHash, <span class="typ">string</span> storedSalt)
+    {
+        <span class="kw">var</span> salt = <span class="cls">Convert</span>.<span class="nm">FromBase64String</span>(storedSalt);
+        <span class="kw">var</span> hash = <span class="cls">Rfc2898DeriveBytes</span>.<span class="nm">Pbkdf2</span>(
+            <span class="cls">Encoding</span>.UTF8.<span class="nm">GetBytes</span>(password),
+            salt, <span class="prop">Iterations</span>,
+            <span class="cls">HashAlgorithmName</span>.SHA256, <span class="prop">HashSize</span>);
+        <span class="kw">return</span> <span class="cls">CryptographicOperations</span>
+            .<span class="nm">FixedTimeEquals</span>(hash,
+                <span class="cls">Convert</span>.<span class="nm">FromBase64String</span>(storedHash));
+    }
+}</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: API CONTROLLER -->
+  <div class="layer open" id="la5">
+    <div class="layer-head" onclick="toggleLayer('la5')">
+      <div class="layer-dot" style="background:var(--green)"></div>
+      <div class="layer-title">5 — API Controller + appsettings</div>
+      <span class="layer-badge" style="background:var(--green-dim);color:var(--green)">AuthController · JwtSettings · Program.cs wiring</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">The controller is thin — it reads the caller's IP from <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">HttpContext</code>, builds the command, and sends it to MediatR. The refresh token is stored in an <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">httpOnly</code> cookie so JavaScript cannot read it — only the access token is returned in the response body.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:6px">AuthController.cs</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">AuthController.cs</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="dec">[Route("api/auth")]</span>
+<span class="kw">public class</span> <span class="cls">AuthController</span> : <span class="cls">BaseApiController</span>
+{
+    <span class="dec">[HttpPost("login")]</span>
+    <span class="dec">[AllowAnonymous]</span>
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">IActionResult</span>&gt; <span class="nm">Login</span>(
+        <span class="cls">LoginRequest</span> req)
+    {
+        <span class="kw">var</span> ip  = <span class="cls">HttpContext</span>.Connection
+            .RemoteIpAddress?.ToString() ?? <span class="str">"unknown"</span>;
+        <span class="kw">var</span> cmd = <span class="kw">new</span> <span class="cls">LoginCommand</span>(req.Email, req.Password, ip);
+        <span class="kw">var</span> result = <span class="kw">await</span> <span class="nm">Mediator</span>.<span class="nm">Send</span>(cmd);
+
+        <span class="kw">if</span> (!result.IsSuccess)
+            <span class="kw">return</span> <span class="nm">Unauthorized</span>(<span class="kw">new</span> { error = result.Error });
+
+        <span class="cmt">// Refresh token → httpOnly cookie (JS can't read it)</span>
+        <span class="nm">SetRefreshTokenCookie</span>(result.Value!.RefreshToken);
+
+        <span class="cmt">// Access token → response body (React stores in memory)</span>
+        <span class="kw">return</span> <span class="nm">Ok</span>(<span class="kw">new</span> {
+            accessToken = result.Value.AccessToken,
+            expiry      = result.Value.AccessTokenExpiry,
+            user        = result.Value.User
+        });
+    }
+
+    <span class="dec">[HttpPost("refresh")]</span>
+    <span class="dec">[AllowAnonymous]</span>
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">IActionResult</span>&gt; <span class="nm">Refresh</span>()
+    {
+        <span class="kw">var</span> refreshToken = <span class="cls">Request</span>.Cookies[<span class="str">"refreshToken"</span>];
+        <span class="kw">if</span> (<span class="typ">string</span>.IsNullOrEmpty(refreshToken))
+            <span class="kw">return</span> <span class="nm">Unauthorized</span>();
+
+        <span class="kw">var</span> ip  = <span class="cls">HttpContext</span>.Connection
+            .RemoteIpAddress?.ToString() ?? <span class="str">"unknown"</span>;
+        <span class="kw">var</span> result = <span class="kw">await</span> <span class="nm">Mediator</span>.<span class="nm">Send</span>(
+            <span class="kw">new</span> <span class="cls">RefreshTokenCommand</span>(refreshToken, ip));
+
+        <span class="kw">if</span> (!result.IsSuccess)
+            <span class="kw">return</span> <span class="nm">Unauthorized</span>(<span class="kw">new</span> { error = result.Error });
+
+        <span class="nm">SetRefreshTokenCookie</span>(result.Value!.RefreshToken);
+        <span class="kw">return</span> <span class="nm">Ok</span>(<span class="kw">new</span> {
+            accessToken = result.Value.AccessToken,
+            expiry      = result.Value.AccessTokenExpiry
+        });
+    }
+
+    <span class="dec">[HttpPost("logout")]</span>
+    <span class="dec">[Authorize]</span>
+    <span class="kw">public async</span> <span class="cls">Task</span>&lt;<span class="cls">IActionResult</span>&gt; <span class="nm">Logout</span>()
+    {
+        <span class="kw">var</span> token = <span class="cls">Request</span>.Cookies[<span class="str">"refreshToken"</span>];
+        <span class="kw">if</span> (token != <span class="kw">null</span>)
+            <span class="kw">await</span> <span class="nm">Mediator</span>.<span class="nm">Send</span>(
+                <span class="kw">new</span> <span class="cls">RevokeTokenCommand</span>(token));
+        <span class="cls">Response</span>.Cookies.<span class="nm">Delete</span>(<span class="str">"refreshToken"</span>);
+        <span class="kw">return</span> <span class="nm">NoContent</span>();
+    }
+
+    <span class="kw">private void</span> <span class="nm">SetRefreshTokenCookie</span>(<span class="typ">string</span> token)
+        =&gt; <span class="cls">Response</span>.Cookies.<span class="nm">Append</span>(<span class="str">"refreshToken"</span>, token,
+            <span class="kw">new</span> <span class="cls">CookieOptions</span> {
+                <span class="prop">HttpOnly</span> = <span class="kw">true</span>,
+                <span class="prop">Secure</span>   = <span class="kw">true</span>,
+                <span class="prop">SameSite</span> = <span class="cls">SameSiteMode</span>.Strict,
+                <span class="prop">Expires</span>  = <span class="cls">DateTime</span>.UtcNow.AddDays(7)
+            });
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:6px">appsettings.json — JWT section</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">appsettings.json</span><span class="code-lang" style="margin-left:8px">JSON</span></div><pre class="code-block">{
+  <span class="str">"ConnectionStrings"</span>: {
+    <span class="str">"DefaultConnection"</span>:
+      <span class="str">"Host=localhost;Database=myapp;Username=sa;Password=..."</span>
+  },
+  <span class="str">"JwtSettings"</span>: {
+    <span class="str">"Secret"</span>:             <span class="str">"your-256-bit-secret-change-in-prod"</span>,
+    <span class="str">"Issuer"</span>:             <span class="str">"MyApp"</span>,
+    <span class="str">"Audience"</span>:           <span class="str">"MyApp.Client"</span>,
+    <span class="str">"AccessTokenMinutes"</span>: 15,
+    <span class="str">"RefreshTokenDays"</span>:   7
+  }
+}</pre></div>
+
+          <div style="font-size:12px;color:var(--green);font-weight:600;margin:12px 0 6px">Program.cs — JWT middleware wiring</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">Program.cs (auth section)</span><span class="code-lang" style="margin-left:8px">C#</span></div><pre class="code-block"><span class="kw">var</span> jwt = builder.Configuration
+    .GetSection(<span class="str">"JwtSettings"</span>)
+    .Get&lt;<span class="cls">JwtSettings</span>&gt;()!;
+
+builder.Services
+    .<span class="nm">AddAuthentication</span>(<span class="cls">JwtBearerDefaults</span>.AuthenticationScheme)
+    .<span class="nm">AddJwtBearer</span>(opt =&gt; {
+        opt.TokenValidationParameters = <span class="kw">new</span>() {
+            <span class="prop">ValidateIssuerSigningKey</span> = <span class="kw">true</span>,
+            <span class="prop">IssuerSigningKey</span> = <span class="kw">new</span> <span class="cls">SymmetricSecurityKey</span>(
+                <span class="cls">Encoding</span>.UTF8.<span class="nm">GetBytes</span>(jwt.Secret)),
+            <span class="prop">ValidateIssuer</span>   = <span class="kw">true</span>,
+            <span class="prop">ValidIssuer</span>      = jwt.Issuer,
+            <span class="prop">ValidateAudience</span> = <span class="kw">true</span>,
+            <span class="prop">ValidAudience</span>    = jwt.Audience,
+            <span class="prop">ValidateLifetime</span> = <span class="kw">true</span>,
+            <span class="cmt">// No clock skew — tokens expire exactly at exp claim</span>
+            <span class="prop">ClockSkew</span>        = <span class="cls">TimeSpan</span>.Zero
+        };
+    });
+
+builder.Services.<span class="nm">AddAuthorization</span>(opt =&gt; {
+    opt.<span class="nm">AddPolicy</span>(<span class="str">"AdminOnly"</span>, p =&gt;
+        p.<span class="nm">RequireRole</span>(<span class="str">"Admin"</span>));
+    opt.<span class="nm">AddPolicy</span>(<span class="str">"ActiveUser"</span>, p =&gt;
+        p.<span class="nm">RequireAuthenticatedUser</span>());
+});</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: REACT FRONTEND -->
+  <div class="layer open" id="la6">
+    <div class="layer-head" onclick="toggleLayer('la6')">
+      <div class="layer-dot" style="background:var(--blue)"></div>
+      <div class="layer-title">6 — React: Auth Store + Silent Refresh</div>
+      <span class="layer-badge" style="background:var(--blue-dim);color:var(--blue)">authStore · authApi · Axios interceptor · silent refresh</span>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">The access token lives <strong>only in memory</strong> (Zustand store — not localStorage). The refresh token is in an httpOnly cookie the browser sends automatically. When any API call returns 401, the Axios interceptor silently calls <code style="color:var(--teal);font-size:11px;font-family:var(--mono)">/auth/refresh</code>, gets a new access token, and retries the original request — the user sees nothing.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">authApi.ts</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">authApi.ts</span><span class="code-lang" style="margin-left:8px">TypeScript</span></div><pre class="code-block"><span class="kw">export const</span> login = <span class="kw">async</span> (
+    email: <span class="typ">string</span>, password: <span class="typ">string</span>
+): Promise&lt;<span class="cls">AuthResponse</span>&gt; =&gt; {
+    <span class="cmt">// POST — refresh token arrives as httpOnly cookie</span>
+    <span class="kw">const</span> { data } = <span class="kw">await</span> api.post&lt;<span class="cls">AuthResponse</span>&gt;(
+        <span class="str">'/auth/login'</span>,
+        { email, password },
+        { withCredentials: <span class="kw">true</span> } <span class="cmt">// send/receive cookies</span>
+    );
+    <span class="kw">return</span> data;
+};
+
+<span class="kw">export const</span> refreshAccessToken = <span class="kw">async</span> ()
+    : Promise&lt;{ accessToken: <span class="typ">string</span> }&gt; =&gt; {
+    <span class="kw">const</span> { data } = <span class="kw">await</span> api.post(
+        <span class="str">'/auth/refresh'</span>, {},
+        { withCredentials: <span class="kw">true</span> }
+    );
+    <span class="kw">return</span> data;
+};
+
+<span class="kw">export const</span> logout = <span class="kw">async</span> () =&gt;
+    api.post(<span class="str">'/auth/logout'</span>, {},
+        { withCredentials: <span class="kw">true</span> });</pre></div>
+
+          <div style="font-size:12px;color:var(--blue);font-weight:600;margin:12px 0 6px">authStore.ts — token in memory only</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">authStore.ts</span><span class="code-lang" style="margin-left:8px">TypeScript</span></div><pre class="code-block"><span class="kw">interface</span> <span class="cls">AuthState</span> {
+    accessToken: <span class="typ">string</span> | <span class="kw">null</span>;
+    user:        <span class="cls">UserProfile</span> | <span class="kw">null</span>;
+    expiry:      <span class="typ">Date</span> | <span class="kw">null</span>;
+    setAuth:     (token: <span class="typ">string</span>, expiry: <span class="typ">Date</span>,
+                  user: <span class="cls">UserProfile</span>) =&gt; <span class="kw">void</span>;
+    clearAuth:   () =&gt; <span class="kw">void</span>;
+    isExpired:   () =&gt; <span class="typ">boolean</span>;
+}
+
+<span class="cmt">// ⚠ NOT persisted — access token lives in memory only</span>
+<span class="cmt">// Refresh token is in httpOnly cookie (handled by browser)</span>
+<span class="kw">export const</span> useAuthStore = create&lt;<span class="cls">AuthState</span>&gt;()((set, get) =&gt; ({
+    accessToken: <span class="kw">null</span>,
+    user:        <span class="kw">null</span>,
+    expiry:      <span class="kw">null</span>,
+    setAuth: (token, expiry, user) =&gt;
+        set({ accessToken: token, expiry, user }),
+    clearAuth: () =&gt;
+        set({ accessToken: <span class="kw">null</span>, user: <span class="kw">null</span>, expiry: <span class="kw">null</span> }),
+    isExpired: () =&gt; {
+        <span class="kw">const</span> exp = get().expiry;
+        <span class="kw">return</span> !exp || <span class="kw">new</span> <span class="cls">Date</span>() &gt;= exp;
+    },
+}));</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">axiosInstance.ts — silent refresh interceptor</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">axiosInstance.ts</span><span class="code-lang" style="margin-left:8px">TypeScript</span></div><pre class="code-block"><span class="kw">const</span> api = axios.create({
+    baseURL:         import.meta.env.VITE_API_URL,
+    withCredentials: <span class="kw">true</span>, <span class="cmt">// always send cookies</span>
+});
+
+<span class="cmt">// ── Request: attach access token ───────────────────</span>
+api.interceptors.request.use(config =&gt; {
+    <span class="kw">const</span> { accessToken } = useAuthStore.getState();
+    <span class="kw">if</span> (accessToken)
+        config.headers.Authorization = `Bearer ${accessToken}`;
+    <span class="kw">return</span> config;
+});
+
+<span class="cmt">// ── Response: silent refresh on 401 ────────────────</span>
+<span class="kw">let</span> isRefreshing = <span class="kw">false</span>;
+<span class="kw">let</span> queue: <span class="cls">Array</span>&lt;(token: <span class="typ">string</span>) =&gt; <span class="kw">void</span>&gt; = [];
+
+api.interceptors.response.use(
+    res =&gt; res,
+    <span class="kw">async</span> (err: <span class="cls">AxiosError</span>) =&gt; {
+        <span class="kw">const</span> original = err.config <span class="kw">as any</span>;
+
+        <span class="kw">if</span> (err.response?.status !== 401
+            || original._retry) {
+            <span class="kw">return</span> Promise.reject(err);
+        }
+
+        <span class="kw">if</span> (isRefreshing) {
+            <span class="cmt">// Queue concurrent requests while refreshing</span>
+            <span class="kw">return new</span> <span class="cls">Promise</span>(resolve =&gt;
+                queue.push(token =&gt; {
+                    original.headers.Authorization
+                        = `Bearer ${token}`;
+                    resolve(api(original));
+                })
+            );
+        }
+
+        original._retry  = <span class="kw">true</span>;
+        isRefreshing     = <span class="kw">true</span>;
+
+        <span class="kw">try</span> {
+            <span class="cmt">// Silent refresh — uses httpOnly cookie</span>
+            <span class="kw">const</span> { accessToken } = <span class="kw">await</span> refreshAccessToken();
+            useAuthStore.getState().setAuth(
+                accessToken,
+                <span class="kw">new</span> <span class="cls">Date</span>(<span class="cls">Date</span>.now() + 15 * 60_000),
+                useAuthStore.getState().user!
+            );
+            queue.forEach(cb =&gt; cb(accessToken));
+            queue        = [];
+            <span class="kw">return</span> api(original);
+        } <span class="kw">catch</span> {
+            useAuthStore.getState().clearAuth();
+            window.location.href = <span class="str">'/login'</span>;
+            <span class="kw">return</span> Promise.reject(err);
+        } <span class="kw">finally</span> {
+            isRefreshing = <span class="kw">false</span>;
+        }
+    }
+);</pre></div>
+
+          <div style="font-size:12px;color:var(--blue);font-weight:600;margin:12px 0 6px">useAuth.ts — login hook</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-filename">useAuth.ts</span><span class="code-lang" style="margin-left:8px">TypeScript</span></div><pre class="code-block"><span class="kw">export function</span> useLogin() {
+    <span class="kw">const</span> { setAuth } = useAuthStore();
+    <span class="kw">const</span> navigate   = useNavigate();
+    <span class="kw">return</span> useMutation({
+        mutationFn: ({ email, password }:
+            { email: <span class="typ">string</span>; password: <span class="typ">string</span> }) =&gt;
+            login(email, password),
+        onSuccess: (data) =&gt; {
+            setAuth(
+                data.accessToken,
+                <span class="kw">new</span> <span class="cls">Date</span>(data.expiry),
+                data.user
+            );
+            navigate(<span class="str">'/'</span>);
+        },
+        onError: () =&gt; {
+            <span class="cmt">// Show toast: "Invalid email or password"</span>
+        }
+    });
+}
+
+<span class="kw">export function</span> useLogout() {
+    <span class="kw">const</span> { clearAuth } = useAuthStore();
+    <span class="kw">const</span> navigate     = useNavigate();
+    <span class="kw">return</span> useMutation({
+        mutationFn: logout,
+        onSettled: () =&gt; {
+            clearAuth();
+            navigate(<span class="str">'/login'</span>);
+        }
+    });
+}</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECURITY NOTES -->
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:4px">
+    <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px">Security Checklist</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px">
+      <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span><span style="color:var(--text2)">Access token in <strong style="color:var(--text)">memory only</strong> — not localStorage (XSS safe)</span></div>
+      <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span><span style="color:var(--text2)">Refresh token in <strong style="color:var(--text)">httpOnly Secure cookie</strong> — JS cannot read it</span></div>
+      <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span><span style="color:var(--text2)">Token <strong style="color:var(--text)">rotation</strong> on every refresh — old token revoked immediately</span></div>
+      <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span><span style="color:var(--text2)">PBKDF2-SHA256 with 100k iterations + random salt per user</span></div>
+      <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span><span style="color:var(--text2)"><strong style="color:var(--text)">ClockSkew = Zero</strong> — tokens expire exactly at exp claim</span></div>
+      <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span><span style="color:var(--text2)">Concurrent 401 requests <strong style="color:var(--text)">queued</strong> — only one refresh call made</span></div>
+      <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span><span style="color:var(--text2)">SameSite=Strict cookie — CSRF protected</span></div>
+      <div style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--green);flex-shrink:0">✓</span><span style="color:var(--text2)">Credential validation + login recording in a single atomic SP</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- REQUEST FLOW -->
+<div class="panel" id="panel-flow">
+  <div class="section-title">End-to-End Request Flow</div>
+  <div class="section-sub">Trace a POST /api/users request from browser to database and back</div>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-num" style="background:var(--blue-dim);color:var(--blue)">1</div>
+      <div class="flow-content">
+        <div class="flow-label" style="color:var(--blue)">React (Frontend)</div>
+        <div class="flow-desc">User submits a form. React Query's <code style="color:var(--teal);font-family:var(--mono);font-size:11px">useMutation</code> calls <code style="color:var(--teal);font-family:var(--mono);font-size:11px">createUser(formData)</code> via Axios. Axios interceptor attaches the JWT from Zustand store. Request: <code style="color:var(--teal);font-family:var(--mono);font-size:11px">POST /api/users</code> with JSON body.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num" style="background:var(--bg4);color:var(--gray)">2</div>
+      <div class="flow-content">
+        <div class="flow-label" style="color:var(--gray)">Middleware (API)</div>
+        <div class="flow-desc"><code style="color:var(--teal);font-family:var(--mono);font-size:11px">RequestLoggingMiddleware</code> logs the incoming request. JWT middleware validates the token and sets <code style="color:var(--teal);font-family:var(--mono);font-size:11px">HttpContext.User</code>. If token is invalid → 401 immediately.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num" style="background:var(--bg4);color:var(--gray)">3</div>
+      <div class="flow-content">
+        <div class="flow-label" style="color:var(--gray)">Controller (Presentation)</div>
+        <div class="flow-desc"><code style="color:var(--teal);font-family:var(--mono);font-size:11px">UsersController.CreateUser</code> receives the deserialized <code style="color:var(--teal);font-family:var(--mono);font-size:11px">CreateUserCommand</code> and calls <code style="color:var(--teal);font-family:var(--mono);font-size:11px">await Mediator.Send(cmd)</code>. The controller does nothing else — no logic here.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num" style="background:var(--purple-dim);color:var(--purple)">4</div>
+      <div class="flow-content">
+        <div class="flow-label" style="color:var(--purple)">MediatR Pipeline (Application)</div>
+        <div class="flow-desc">MediatR runs the registered pipeline behaviours in order: <strong style="color:var(--text)">LoggingBehaviour</strong> → <strong style="color:var(--text)">ValidationBehaviour</strong> (runs FluentValidation, throws if invalid → 400) → <strong style="color:var(--text)">CreateUserCommandHandler</strong>.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num" style="background:var(--purple-dim);color:var(--purple)">5</div>
+      <div class="flow-content">
+        <div class="flow-label" style="color:var(--purple)">Handler (Application)</div>
+        <div class="flow-desc">Handler checks business rules (email unique?), creates a <code style="color:var(--teal);font-family:var(--mono);font-size:11px">User</code> domain entity, calls <code style="color:var(--teal);font-family:var(--mono);font-size:11px">_context.Users.Add(user)</code>, then <code style="color:var(--teal);font-family:var(--mono);font-size:11px">SaveChangesAsync()</code>. Returns <code style="color:var(--teal);font-family:var(--mono);font-size:11px">Result.Success(user.Id)</code>.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num" style="background:var(--teal-dim);color:var(--teal)">6</div>
+      <div class="flow-content">
+        <div class="flow-label" style="color:var(--teal)">Infrastructure + Database</div>
+        <div class="flow-desc">EF Core translates <code style="color:var(--teal);font-family:var(--mono);font-size:11px">SaveChangesAsync</code> to a parameterized <code style="color:var(--teal);font-family:var(--mono);font-size:11px">INSERT INTO users ...</code> on PostgreSQL. The <code style="color:var(--teal);font-family:var(--mono);font-size:11px">ApplicationDbContext.SaveChangesAsync</code> override sets <code style="color:var(--teal);font-family:var(--mono);font-size:11px">created_at</code> automatically before saving.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num" style="background:var(--amber-dim);color:var(--amber)">7</div>
+      <div class="flow-content" style="padding-bottom:0">
+        <div class="flow-label" style="color:var(--amber)">Response back to React</div>
+        <div class="flow-desc">Controller returns <code style="color:var(--teal);font-family:var(--mono);font-size:11px">201 Created</code> with <code style="color:var(--teal);font-family:var(--mono);font-size:11px">Location: /api/users/{id}</code>. React Query's <code style="color:var(--teal);font-family:var(--mono);font-size:11px">onSuccess</code> calls <code style="color:var(--teal);font-family:var(--mono);font-size:11px">invalidateQueries(['users'])</code> — the user list automatically refreshes.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <h3>Error path</h3>
+  <div style="font-size:12.5px;color:var(--text2);line-height:1.8">
+    Any unhandled exception bubbles up to <code style="color:var(--teal);font-family:var(--mono);font-size:11px">ExceptionHandlingMiddleware</code> which maps it: <code style="color:var(--teal);font-family:var(--mono);font-size:11px">ValidationException → 400</code>, <code style="color:var(--teal);font-family:var(--mono);font-size:11px">NotFoundException → 404</code>, <code style="color:var(--teal);font-family:var(--mono);font-size:11px">DomainException → 422</code>, everything else → <code style="color:var(--teal);font-family:var(--mono);font-size:11px">500</code>. The React Axios interceptor reads the status and shows the correct toast/error message.
+  </div>
+</div>
+
+<!-- PACKAGES -->
+<div class="panel" id="panel-packages">
+  <div class="section-title">NuGet & NPM Packages</div>
+  <div class="section-sub">Every package listed with its exact purpose</div>
+
+  <h3>.NET (NuGet)</h3>
+  <table class="tbl">
+    <tr><th>Package</th><th>Layer</th><th>Purpose</th></tr>
+    <tr><td><code>MediatR</code></td><td>Application</td><td>CQRS dispatcher — sends Commands/Queries to handlers through a pipeline</td></tr>
+    <tr><td><code>FluentValidation.AspNetCore</code></td><td>Application</td><td>Declarative validators — rules defined as code, not attributes</td></tr>
+    <tr><td><code>AutoMapper</code></td><td>Application</td><td>Maps Domain entities → DTOs automatically via profiles</td></tr>
+    <tr><td><code>Microsoft.EntityFrameworkCore</code></td><td>Infrastructure</td><td>ORM — CRUD, migrations, change tracking</td></tr>
+    <tr><td><code>Npgsql.EntityFrameworkCore.PostgreSQL</code></td><td>Infrastructure</td><td>EF Core PostgreSQL provider</td></tr>
+    <tr><td><code>Dapper</code></td><td>Infrastructure</td><td>Micro-ORM for raw SQL — used to call stored procs / complex queries</td></tr>
+    <tr><td><code>StackExchange.Redis</code></td><td>Infrastructure</td><td>Redis client — distributed caching</td></tr>
+    <tr><td><code>Microsoft.AspNetCore.Authentication.JwtBearer</code></td><td>API</td><td>JWT validation middleware</td></tr>
+    <tr><td><code>Serilog.AspNetCore</code></td><td>API</td><td>Structured logging — outputs to console / file / Seq</td></tr>
+    <tr><td><code>Swashbuckle.AspNetCore</code></td><td>API</td><td>Generates Swagger / OpenAPI docs automatically</td></tr>
+    <tr><td><code>xUnit + Moq + FluentAssertions</code></td><td>Tests</td><td>Unit + integration test stack</td></tr>
+  </table>
+
+  <h3 style="margin-top:20px">Frontend (NPM)</h3>
+  <table class="tbl">
+    <tr><th>Package</th><th>Purpose</th></tr>
+    <tr><td><code>@tanstack/react-query</code></td><td>Server state management — caching, refetching, pagination, mutations</td></tr>
+    <tr><td><code>zustand</code></td><td>Client state (auth, UI state) — minimal, no boilerplate</td></tr>
+    <tr><td><code>axios</code></td><td>HTTP client — interceptors for auth tokens and refresh</td></tr>
+    <tr><td><code>react-router-dom v6</code></td><td>Client-side routing with nested routes and loaders</td></tr>
+    <tr><td><code>react-hook-form</code></td><td>Form management — minimal re-renders, integrates with Zod</td></tr>
+    <tr><td><code>zod</code></td><td>Runtime schema validation — validates API responses and form inputs</td></tr>
+    <tr><td><code>tailwindcss</code></td><td>Utility-first CSS — no CSS files, design in JSX</td></tr>
+    <tr><td><code>clsx + tailwind-merge</code></td><td>Conditionally merge Tailwind classes without conflicts</td></tr>
+  </table>
+</div>
+
+<!-- BACKEND TREE -->
+<div class="panel" id="panel-be-tree">
+  <div class="section-title">Backend — .NET Solution File Tree</div>
+  <div class="section-sub">Click any file or folder to see what code lives inside it</div>
+  <div class="tree-legend">
+    <div class="tleg"><div class="tleg-dot" style="background:var(--blue)"></div>Folders</div>
+    <div class="tleg"><div class="tleg-dot" style="background:var(--amber)"></div>Key pipeline / config files</div>
+    <div class="tleg"><div class="tleg-dot" style="background:var(--purple)"></div>CQRS handlers / validators</div>
+    <div class="tleg"><div class="tleg-dot" style="background:var(--coral)"></div>Infrastructure implementations</div>
+    <div class="tleg"><div class="tleg-dot" style="background:var(--green)"></div>Entry points</div>
+  </div>
+  <div class="tree-wrap"><div class="itree" id="be-itree"></div></div>
+  <div id="be-idetail"></div>
+</div>
+
+<!-- FRONTEND TREE -->
+<div class="panel" id="panel-fe-tree">
+  <div class="section-title">Frontend — React + TypeScript File Tree</div>
+  <div class="section-sub">Click any file or folder to see what code lives inside it</div>
+  <div class="tree-legend">
+    <div class="tleg"><div class="tleg-dot" style="background:var(--blue)"></div>Folders</div>
+    <div class="tleg"><div class="tleg-dot" style="background:var(--amber)"></div>Config files</div>
+    <div class="tleg"><div class="tleg-dot" style="background:var(--purple)"></div>Hooks / State</div>
+    <div class="tleg"><div class="tleg-dot" style="background:var(--teal)"></div>API layer</div>
+    <div class="tleg"><div class="tleg-dot" style="background:var(--green)"></div>Entry points</div>
+  </div>
+  <div class="tree-wrap"><div class="itree" id="fe-itree"></div></div>
+  <div id="fe-idetail"></div>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => {
+    if (t.getAttribute('onclick').includes("'" + id + "'")) t.classList.add('active');
+  });
+}
+function toggleLayer(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── TREE ENGINE ──────────────────────────────────────────────────────────────
+const beData = [
+  {id:'sln',label:'MyApp.sln',ext:'sln',cls:'green',comment:'Solution entry point',detail:{title:'MyApp.sln',desc:'Visual Studio solution file. References all .csproj projects. Open this in Visual Studio / Rider to work on the full solution.',code:''}},
+  {id:'src',label:'src/',ext:'dir',cls:'dir',comment:'All source projects',children:[
+    {id:'domain',label:'MyApp.Domain/',ext:'dir',cls:'dir',comment:'Layer 1 — zero dependencies',detail:{title:'MyApp.Domain/ — Pure Business Logic',desc:'The innermost layer. No NuGet packages. No framework references. Pure C# classes that model your business. Everything else depends on this — it depends on nothing.',code:''},children:[
+      {id:'entities',label:'Entities/',ext:'dir',cls:'dir',children:[
+        {id:'base',label:'BaseEntity.cs',ext:'cs',cls:'amber',comment:'Id, CreatedAt, UpdatedAt + DomainEvents list',detail:{title:'BaseEntity.cs',desc:'Abstract base for all domain entities. Provides a GUID Id, audit timestamps, and the domain events collection.',code:'<span class="kw">public abstract class</span> <span class="cls">BaseEntity</span>\n{\n    <span class="kw">public</span> <span class="typ">Guid</span> <span class="prop">Id</span> { <span class="kw">get; protected set;</span> } = Guid.NewGuid();\n    <span class="kw">public</span> <span class="typ">DateTime</span> <span class="prop">CreatedAt</span> { <span class="kw">get; set;</span> }\n    <span class="kw">public</span> <span class="typ">DateTime?</span> <span class="prop">UpdatedAt</span> { <span class="kw">get; set;</span> }\n    <span class="kw">private readonly</span> List&lt;IDomainEvent&gt; _events = [];\n    <span class="kw">public</span> IReadOnlyList&lt;IDomainEvent&gt; <span class="prop">DomainEvents</span> =&gt; _events.AsReadOnly();\n    <span class="kw">protected void</span> <span class="cls">RaiseDomainEvent</span>(IDomainEvent e) =&gt; _events.Add(e);\n}'}},
+        {id:'user_e',label:'User.cs',ext:'cs',cls:'',comment:'User entity with behaviour methods',detail:{title:'User.cs',desc:'Domain entity. Contains fields and business methods. Behaviour like ChangeEmail() lives here, not in a service.',code:'<span class="kw">public class</span> <span class="cls">User</span> : <span class="cls">BaseEntity</span>\n{\n    <span class="kw">public</span> <span class="typ">string</span> <span class="prop">Name</span> { <span class="kw">get; private set;</span> }\n    <span class="kw">public</span> Email <span class="prop">Email</span> { <span class="kw">get; private set;</span> }\n    <span class="kw">public</span> UserRole <span class="prop">Role</span> { <span class="kw">get; private set;</span> }\n\n    <span class="kw">public void</span> <span class="cls">ChangeEmail</span>(Email newEmail) {\n        Email = newEmail;\n        RaiseDomainEvent(<span class="kw">new</span> UserEmailChangedEvent(Id, newEmail));\n    }\n}'}},
+        {id:'order_e',label:'Order.cs',ext:'cs',cls:'',comment:'Order aggregate root',detail:{title:'Order.cs',desc:'Aggregate root. Business rules like ConfirmOrder() are enforced here — no external service can put the order in an invalid state.',code:'<span class="kw">public class</span> <span class="cls">Order</span> : <span class="cls">BaseEntity</span>\n{\n    <span class="kw">public</span> Money <span class="prop">Total</span> { <span class="kw">get; private set;</span> }\n    <span class="kw">public</span> OrderStatus <span class="prop">Status</span> { <span class="kw">get; private set;</span> }\n\n    <span class="kw">public void</span> <span class="cls">ConfirmOrder</span>() {\n        <span class="kw">if</span> (Status != OrderStatus.Pending)\n            <span class="kw">throw new</span> DomainException(<span class="str">"Order not pending"</span>);\n        Status = OrderStatus.Confirmed;\n        RaiseDomainEvent(<span class="kw">new</span> OrderConfirmedEvent(Id));\n    }\n}'}},
+        {id:'product_e',label:'Product.cs',ext:'cs',cls:'',comment:'Product entity'},
+      ]},
+      {id:'vo',label:'ValueObjects/',ext:'dir',cls:'dir',children:[
+        {id:'email_vo',label:'Email.cs',ext:'cs',cls:'amber',comment:'Immutable self-validating email type',detail:{title:'Email.cs — Value Object',desc:'Value objects are immutable and compared by value, not reference. Email validates itself on construction — you can never create an invalid Email in the domain.',code:'<span class="kw">public record</span> <span class="cls">Email</span>\n{\n    <span class="kw">public</span> <span class="typ">string</span> <span class="prop">Value</span> { <span class="kw">get;</span> }\n    <span class="kw">public</span> <span class="cls">Email</span>(<span class="typ">string</span> value) {\n        <span class="kw">if</span> (!Regex.IsMatch(value, <span class="str">@"^[^@]+@[^@]+\\.[^@]+"</span>))\n            <span class="kw">throw new</span> DomainException(<span class="str">"Invalid email"</span>);\n        Value = value.ToLowerInvariant();\n    }\n}'}},
+        {id:'money_vo',label:'Money.cs',ext:'cs',cls:'',comment:'Currency-aware money type'},
+      ]},
+      {id:'enums',label:'Enums/',ext:'dir',cls:'dir',children:[
+        {id:'ostatus',label:'OrderStatus.cs',ext:'cs',cls:'',comment:'Pending, Confirmed, Shipped, Cancelled'},
+        {id:'urole',label:'UserRole.cs',ext:'cs',cls:'',comment:'Admin, Manager, Customer'},
+      ]},
+      {id:'events',label:'Events/',ext:'dir',cls:'dir',comment:'Domain events raised by entities',children:[
+        {id:'oce',label:'OrderCreatedEvent.cs',ext:'cs',cls:'amber',comment:'Raised when an order is created',detail:{title:'OrderCreatedEvent.cs',desc:'Domain events decouple side-effects from the core action. MediatR dispatches to handlers like SendOrderConfirmationEmail.',code:'<span class="kw">public record</span> <span class="cls">OrderCreatedEvent</span>(\n    <span class="typ">Guid</span> OrderId,\n    <span class="typ">Guid</span> UserId,\n    DateTime OccurredAt\n) : IDomainEvent;'}},
+      ]},
+      {id:'dexc',label:'Exceptions/',ext:'dir',cls:'dir',children:[
+        {id:'domex',label:'DomainException.cs',ext:'cs',cls:'',comment:'Base for all domain rule violations'},
+        {id:'nfex',label:'NotFoundException.cs',ext:'cs',cls:'',comment:'Entity not found — maps to 404'},
+      ]},
+      {id:'dproj',label:'MyApp.Domain.csproj',ext:'proj',cls:'amber',comment:'⚠ Zero NuGet references',detail:{title:'MyApp.Domain.csproj',desc:'The Domain .csproj has ZERO NuGet dependencies. This enforces the Clean Architecture rule — the core of your system is pure C# with no framework coupling.',code:'&lt;Project Sdk=<span class="str">"Microsoft.NET.Sdk"</span>&gt;\n  &lt;PropertyGroup&gt;\n    &lt;TargetFramework&gt;net8.0&lt;/TargetFramework&gt;\n    &lt;Nullable&gt;enable&lt;/Nullable&gt;\n  &lt;/PropertyGroup&gt;\n  <span class="cmt">&lt;!-- No PackageReference items here --&gt;</span>\n&lt;/Project&gt;'}},
+    ]},
+    {id:'app',label:'MyApp.Application/',ext:'dir',cls:'dir',comment:'Layer 2 — CQRS, use cases, pipeline',detail:{title:'MyApp.Application/ — Use Cases',desc:'Orchestrates use cases using CQRS + MediatR. Every feature is a vertical slice: Command/Query + Handler + Validator in one folder. References only the Domain layer.',code:''},children:[
+      {id:'common',label:'Common/',ext:'dir',cls:'dir',children:[
+        {id:'beh',label:'Behaviours/',ext:'dir',cls:'dir',children:[
+          {id:'valbeh',label:'ValidationBehaviour.cs',ext:'cs',cls:'amber',comment:'Runs FluentValidation before every handler',detail:{title:'ValidationBehaviour.cs — MediatR Pipeline',desc:'Registered as an IPipelineBehavior. Runs automatically before every Command/Query handler. Collects all validation failures and throws ValidationException, short-circuiting the pipeline → maps to 400.',code:'<span class="kw">public class</span> <span class="cls">ValidationBehaviour</span>&lt;TRequest, TResponse&gt;\n    : IPipelineBehavior&lt;TRequest, TResponse&gt;\n{\n    <span class="kw">public async</span> Task&lt;TResponse&gt; <span class="cls">Handle</span>(\n        TRequest req, RequestHandlerDelegate&lt;TResponse&gt; next, CancellationToken ct)\n    {\n        <span class="kw">var</span> failures = _validators\n            .SelectMany(v =&gt; v.Validate(req).Errors)\n            .Where(f =&gt; f != <span class="kw">null</span>).ToList();\n        <span class="kw">if</span> (failures.Any())\n            <span class="kw">throw new</span> ValidationException(failures);\n        <span class="kw">return await</span> next();\n    }\n}'}},
+          {id:'logbeh',label:'LoggingBehaviour.cs',ext:'cs',cls:'amber',comment:'Logs request name and duration'},
+          {id:'cachbeh',label:'CachingBehaviour.cs',ext:'cs',cls:'amber',comment:'Redis cache for Query handlers'},
+        ]},
+        {id:'result',label:'Result.cs',ext:'cs',cls:'',comment:'Result&lt;T&gt; — no exceptions for control flow',detail:{title:'Result.cs — Railway-Oriented Programming',desc:'Instead of throwing for expected failures (email taken, insufficient funds), handlers return Result&lt;T&gt;. The controller checks IsSuccess and maps to the correct HTTP status.',code:'<span class="kw">public class</span> <span class="cls">Result</span>&lt;T&gt;\n{\n    <span class="kw">public bool</span> <span class="prop">IsSuccess</span> { <span class="kw">get;</span> }\n    <span class="kw">public</span> T? <span class="prop">Value</span> { <span class="kw">get;</span> }\n    <span class="kw">public</span> <span class="typ">string?</span> <span class="prop">Error</span> { <span class="kw">get;</span> }\n    <span class="kw">public static</span> Result&lt;T&gt; <span class="cls">Success</span>(T v) =&gt; <span class="kw">new</span>(true, v, <span class="kw">null</span>);\n    <span class="kw">public static</span> Result&lt;T&gt; <span class="cls">Failure</span>(<span class="typ">string</span> e) =&gt; <span class="kw">new</span>(false, default, e);\n}'}},
+        {id:'paged',label:'PaginatedList.cs',ext:'cs',cls:'',comment:'Generic paginated response wrapper'},
+      ]},
+      {id:'ifaces',label:'Interfaces/',ext:'dir',cls:'dir',comment:'Contracts implemented in Infrastructure',children:[
+        {id:'idb',label:'IApplicationDbContext.cs',ext:'cs',cls:'amber',comment:'DbSet&lt;T&gt; contract — keeps EF out of Application',detail:{title:'IApplicationDbContext.cs',desc:'Application never references EF Core directly. It uses this interface. Infrastructure implements it. This means you can mock the DB in unit tests without a real database.',code:'<span class="kw">public interface</span> <span class="cls">IApplicationDbContext</span>\n{\n    DbSet&lt;User&gt; <span class="prop">Users</span> { <span class="kw">get;</span> }\n    DbSet&lt;Order&gt; <span class="prop">Orders</span> { <span class="kw">get;</span> }\n    DbSet&lt;Product&gt; <span class="prop">Products</span> { <span class="kw">get;</span> }\n    Task&lt;<span class="typ">int</span>&gt; SaveChangesAsync(CancellationToken ct);\n}'}},
+        {id:'iuow',label:'IUnitOfWork.cs',ext:'cs',cls:'',comment:'Transaction boundary abstraction'},
+        {id:'icus',label:'ICurrentUserService.cs',ext:'cs',cls:'',comment:'Gets logged-in user from HttpContext'},
+        {id:'iemail',label:'IEmailService.cs',ext:'cs',cls:'',comment:'Send email contract'},
+        {id:'icache',label:'ICacheService.cs',ext:'cs',cls:'',comment:'Get/Set/Delete cache contract'},
+      ]},
+      {id:'features',label:'Features/',ext:'dir',cls:'dir',comment:'Vertical slices — one folder per domain',children:[
+        {id:'users_f',label:'Users/',ext:'dir',cls:'dir',children:[
+          {id:'ucmds',label:'Commands/',ext:'dir',cls:'dir',children:[
+            {id:'cu',label:'CreateUser/',ext:'dir',cls:'dir',children:[
+              {id:'cuCmd',label:'CreateUserCommand.cs',ext:'cs',cls:'purple',comment:'Input record — IRequest&lt;Result&lt;Guid&gt;&gt;',detail:{title:'CreateUserCommand.cs',desc:'A record carrying input data for creating a user. Implements IRequest&lt;Result&lt;Guid&gt;&gt; so MediatR routes it to the correct handler.',code:'<span class="kw">public record</span> <span class="cls">CreateUserCommand</span>(\n    <span class="typ">string</span> <span class="prop">Name</span>,\n    <span class="typ">string</span> <span class="prop">Email</span>,\n    <span class="typ">string</span> <span class="prop">Password</span>\n) : IRequest&lt;Result&lt;<span class="typ">Guid</span>&gt;&gt;;'}},
+              {id:'cuHnd',label:'CreateUserCommandHandler.cs',ext:'cs',cls:'purple',comment:'Business logic — injects IApplicationDbContext',detail:{title:'CreateUserCommandHandler.cs',desc:'Contains the business logic for creating a user. Only depends on interfaces — never on concrete EF Core types. Fully unit testable by mocking interfaces.',code:'<span class="kw">public class</span> <span class="cls">CreateUserCommandHandler</span>\n    : IRequestHandler&lt;CreateUserCommand, Result&lt;<span class="typ">Guid</span>&gt;&gt;\n{\n    <span class="kw">public async</span> Task&lt;Result&lt;<span class="typ">Guid</span>&gt;&gt; <span class="cls">Handle</span>(\n        CreateUserCommand cmd, CancellationToken ct)\n    {\n        <span class="kw">var</span> exists = <span class="kw">await</span> _ctx.Users\n            .AnyAsync(u =&gt; u.Email == cmd.Email, ct);\n        <span class="kw">if</span> (exists) <span class="kw">return</span> Result.Failure&lt;<span class="typ">Guid</span>&gt;(<span class="str">"Email taken"</span>);\n        <span class="kw">var</span> user = <span class="kw">new</span> User(cmd.Name, <span class="kw">new</span> Email(cmd.Email));\n        _ctx.Users.Add(user);\n        <span class="kw">await</span> _ctx.SaveChangesAsync(ct);\n        <span class="kw">return</span> Result.Success(user.Id);\n    }\n}'}},
+              {id:'cuVal',label:'CreateUserCommandValidator.cs',ext:'cs',cls:'purple',comment:'FluentValidation rules for this command',detail:{title:'CreateUserCommandValidator.cs',desc:'Auto-discovered by ValidationBehaviour. Runs before the handler. If any rule fails, a 400 is returned — the handler is never called.',code:'<span class="kw">public class</span> <span class="cls">CreateUserCommandValidator</span>\n    : AbstractValidator&lt;CreateUserCommand&gt;\n{\n    <span class="kw">public</span> <span class="cls">CreateUserCommandValidator</span>() {\n        RuleFor(x =&gt; x.Email).NotEmpty().EmailAddress();\n        RuleFor(x =&gt; x.Password).MinimumLength(8).Matches(<span class="str">"[A-Z]"</span>);\n        RuleFor(x =&gt; x.Name).NotEmpty().MaximumLength(100);\n    }\n}'}},
+            ]},
+            {id:'uu',label:'UpdateUser/',ext:'dir',cls:'dir',children:[
+              {id:'uuCmd',label:'UpdateUserCommand.cs',ext:'cs',cls:'purple',comment:'Update command + handler + validator'},
+            ]},
+            {id:'du',label:'DeleteUser/',ext:'dir',cls:'dir',children:[
+              {id:'duCmd',label:'DeleteUserCommand.cs',ext:'cs',cls:'purple',comment:'Soft delete command'},
+            ]},
+          ]},
+          {id:'uqueries',label:'Queries/',ext:'dir',cls:'dir',children:[
+            {id:'gu',label:'GetUsers/',ext:'dir',cls:'dir',children:[
+              {id:'guQ',label:'GetUsersQuery.cs',ext:'cs',cls:'purple',comment:'IRequest&lt;PaginatedList&lt;UserDto&gt;&gt;',detail:{title:'GetUsersQuery.cs',desc:'Read operations use Queries (not Commands). Queries never mutate state. Returns a PaginatedList of UserDto — not the domain entity.',code:'<span class="kw">public record</span> <span class="cls">GetUsersQuery</span>(<span class="typ">int</span> Page, <span class="typ">int</span> PageSize, <span class="typ">string?</span> Search)\n    : IRequest&lt;PaginatedList&lt;UserDto&gt;&gt;;'}},
+              {id:'guH',label:'GetUsersQueryHandler.cs',ext:'cs',cls:'purple',comment:'Queries DB, projects to DTO via AutoMapper'},
+              {id:'guDto',label:'UserDto.cs',ext:'cs',cls:'',comment:'DTO lives with its query — not in a shared folder'},
+            ]},
+          ]},
+        ]},
+        {id:'orders_f',label:'Orders/',ext:'dir',cls:'dir',comment:'Same pattern: Commands/ + Queries/',children:[
+          {id:'ocmds',label:'Commands/',ext:'dir',cls:'dir',children:[
+            {id:'cof',label:'CreateOrder/',ext:'dir',cls:'dir',children:[
+              {id:'coCmd',label:'CreateOrderCommand.cs',ext:'cs',cls:'purple',comment:''},
+              {id:'coHnd',label:'CreateOrderCommandHandler.cs',ext:'cs',cls:'purple',comment:''},
+              {id:'coVal',label:'CreateOrderCommandValidator.cs',ext:'cs',cls:'purple',comment:''},
+            ]},
+          ]},
+          {id:'oqf',label:'Queries/',ext:'dir',cls:'dir',children:[
+            {id:'gof',label:'GetOrders/',ext:'dir',cls:'dir',children:[
+              {id:'goQ',label:'GetOrdersQuery.cs',ext:'cs',cls:'purple',comment:''},
+              {id:'goH',label:'GetOrdersQueryHandler.cs',ext:'cs',cls:'purple',comment:''},
+            ]},
+          ]},
+        ]},
+      ]},
+      {id:'maps',label:'Mappings/',ext:'dir',cls:'dir',children:[
+        {id:'umap',label:'UserMappingProfile.cs',ext:'cs',cls:'',comment:'User → UserDto AutoMapper profile'},
+        {id:'omap',label:'OrderMappingProfile.cs',ext:'cs',cls:'',comment:'Order → OrderDto AutoMapper profile'},
+      ]},
+      {id:'aproj',label:'MyApp.Application.csproj',ext:'proj',cls:'',comment:'Refs: Domain + MediatR + FluentValidation + AutoMapper'},
+    ]},
+    {id:'infra',label:'MyApp.Infrastructure/',ext:'dir',cls:'dir',comment:'Layer 3 — EF Core, Dapper, Redis, JWT',detail:{title:'MyApp.Infrastructure/ — External Concerns',desc:'Implements all interfaces from Application. EF Core for entity persistence. Dapper for stored procedures. Redis for caching. JWT for tokens. Swap any of these without touching Application or Domain.',code:''},children:[
+      {id:'persist',label:'Persistence/',ext:'dir',cls:'dir',children:[
+        {id:'cfgs',label:'Configurations/',ext:'dir',cls:'dir',comment:'EF Core fluent entity configs',children:[
+          {id:'ucfg',label:'UserConfiguration.cs',ext:'cs',cls:'coral',comment:'Table name, column types, indexes, owned types',detail:{title:'UserConfiguration.cs — EF Core Fluent Config',desc:'Fluent configuration keeps Data Annotations out of Domain entities. The Email value object is mapped as an "owned type" — stored as the "email" column.',code:'<span class="kw">public class</span> <span class="cls">UserConfiguration</span> : IEntityTypeConfiguration&lt;User&gt;\n{\n    <span class="kw">public void</span> <span class="cls">Configure</span>(EntityTypeBuilder&lt;User&gt; b) {\n        b.ToTable(<span class="str">"users"</span>);\n        b.HasKey(u =&gt; u.Id);\n        b.Property(u =&gt; u.Name).HasMaxLength(100).IsRequired();\n        b.OwnsOne(u =&gt; u.Email, e =&gt; {\n            e.Property(x =&gt; x.Value).HasColumnName(<span class="str">"email"</span>).IsRequired();\n            e.HasIndex(x =&gt; x.Value).IsUnique();\n        });\n    }\n}'}},
+          {id:'ocfg',label:'OrderConfiguration.cs',ext:'cs',cls:'coral',comment:'Order table, Money owned type, HasMany items'},
+        ]},
+        {id:'migs',label:'Migrations/',ext:'dir',cls:'dir',comment:'Auto-generated: dotnet ef migrations add &lt;Name&gt;'},
+        {id:'repos',label:'Repositories/',ext:'dir',cls:'dir',children:[
+          {id:'urep',label:'UserRepository.cs',ext:'cs',cls:'coral',comment:'IUserRepository impl — EF Core queries'},
+          {id:'orep',label:'OrderRepository.cs',ext:'cs',cls:'coral',comment:'IOrderRepository impl — EF Core queries'},
+        ]},
+        {id:'sprocs',label:'StoredProcedures/',ext:'dir',cls:'dir',comment:'Dapper callers for PostgreSQL SPs and functions',children:[
+          {id:'rrepo',label:'ReportRepository.cs',ext:'cs',cls:'coral',comment:'Dapper: get_sales_report, get_dashboard_stats',detail:{title:'ReportRepository.cs — Dapper + Stored Procedure',desc:'Uses Dapper to call PostgreSQL stored procedures and functions. Ideal for complex reports with multiple joins that would be verbose in LINQ.',code:'<span class="kw">public async</span> Task&lt;IEnumerable&lt;SalesReportDto&gt;&gt; <span class="cls">GetSalesReport</span>(DateRange r)\n{\n    <span class="kw">using var</span> conn = <span class="kw">new</span> NpgsqlConnection(_conn);\n    <span class="kw">return await</span> conn.QueryAsync&lt;SalesReportDto&gt;(\n        <span class="str">"SELECT * FROM get_sales_report(@From, @To)"</span>,\n        <span class="kw">new</span> { From = r.From, To = r.To });\n}'}},
+        ]},
+        {id:'dbctx',label:'ApplicationDbContext.cs',ext:'cs',cls:'coral',comment:'EF Core DbContext — implements IApplicationDbContext',detail:{title:'ApplicationDbContext.cs',desc:'The concrete EF Core DbContext. Implements IApplicationDbContext. Applies all entity configurations from the assembly automatically. Overrides SaveChangesAsync to set audit timestamps.',code:'<span class="kw">public class</span> <span class="cls">ApplicationDbContext</span> : DbContext, IApplicationDbContext\n{\n    <span class="kw">public</span> DbSet&lt;User&gt; <span class="prop">Users</span> =&gt; Set&lt;User&gt;();\n    <span class="kw">public</span> DbSet&lt;Order&gt; <span class="prop">Orders</span> =&gt; Set&lt;Order&gt;();\n\n    <span class="kw">protected override void</span> <span class="cls">OnModelCreating</span>(ModelBuilder b)\n        =&gt; b.ApplyConfigurationsFromAssembly(GetType().Assembly);\n\n    <span class="kw">public override async</span> Task&lt;<span class="typ">int</span>&gt; <span class="cls">SaveChangesAsync</span>(CancellationToken ct) {\n        <span class="kw">foreach</span> (<span class="kw">var</span> e <span class="kw">in</span> ChangeTracker.Entries&lt;BaseEntity&gt;())\n            <span class="kw">if</span> (e.State == EntityState.Added) e.Entity.CreatedAt = DateTime.UtcNow;\n        <span class="kw">return await base</span>.SaveChangesAsync(ct);\n    }\n}'}},
+        {id:'uow',label:'UnitOfWork.cs',ext:'cs',cls:'coral',comment:'Wraps DbContext.SaveChanges in a transaction'},
+        {id:'seed',label:'DbInitializer.cs',ext:'cs',cls:'',comment:'Seed data for development and testing'},
+      ]},
+      {id:'identity',label:'Identity/',ext:'dir',cls:'dir',children:[
+        {id:'jwt',label:'JwtService.cs',ext:'cs',cls:'coral',comment:'Generates and validates JWT tokens',detail:{title:'JwtService.cs',desc:'Generates JWT access tokens. Signs with a symmetric key from appsettings. Sets claims: sub (userId), email, role, exp.',code:'<span class="kw">public</span> <span class="typ">string</span> <span class="cls">GenerateToken</span>(User user)\n{\n    <span class="kw">var</span> claims = <span class="kw">new</span>[]\n    {\n        <span class="kw">new</span> Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),\n        <span class="kw">new</span> Claim(JwtRegisteredClaimNames.Email, user.Email.Value),\n        <span class="kw">new</span> Claim(ClaimTypes.Role, user.Role.ToString()),\n    };\n    <span class="kw">var</span> key = <span class="kw">new</span> SymmetricSecurityKey(\n        Encoding.UTF8.GetBytes(_config[<span class="str">"Jwt:Secret"</span>]));\n    <span class="kw">var</span> token = <span class="kw">new</span> JwtSecurityToken(\n        issuer: _config[<span class="str">"Jwt:Issuer"</span>],\n        claims: claims,\n        expires: DateTime.UtcNow.AddHours(1),\n        signingCredentials: <span class="kw">new</span> SigningCredentials(key, SecurityAlgorithms.HmacSha256));\n    <span class="kw">return new</span> JwtSecurityTokenHandler().WriteToken(token);\n}'}},
+        {id:'curuser',label:'CurrentUserService.cs',ext:'cs',cls:'coral',comment:'Reads userId from HttpContext.User claims'},
+      ]},
+      {id:'caching',label:'Caching/',ext:'dir',cls:'dir',children:[
+        {id:'redis',label:'RedisCacheService.cs',ext:'cs',cls:'coral',comment:'Implements ICacheService with StackExchange.Redis'},
+      ]},
+      {id:'email',label:'Email/',ext:'dir',cls:'dir',children:[
+        {id:'smtp',label:'SmtpEmailService.cs',ext:'cs',cls:'coral',comment:'Implements IEmailService with MailKit / SendGrid'},
+      ]},
+      {id:'di',label:'DependencyInjection/',ext:'dir',cls:'dir',children:[
+        {id:'infradi',label:'InfrastructureServiceExtensions.cs',ext:'cs',cls:'amber',comment:'AddDbContext, AddRedis, AddJwt, AddRepos — all here',detail:{title:'InfrastructureServiceExtensions.cs',desc:'Single extension method called in Program.cs. Registers all Infrastructure services: EF Core, Redis, JWT, repositories. Keeps Program.cs clean.',code:'<span class="kw">public static</span> IServiceCollection <span class="cls">AddInfrastructureServices</span>(\n    <span class="kw">this</span> IServiceCollection services, IConfiguration config)\n{\n    services.AddDbContext&lt;ApplicationDbContext&gt;(opt =&gt;\n        opt.UseNpgsql(config.GetConnectionString(<span class="str">"DefaultConnection"</span>)));\n    services.AddScoped&lt;IApplicationDbContext, ApplicationDbContext&gt;();\n    services.AddScoped&lt;IUnitOfWork, UnitOfWork&gt;();\n    services.AddSingleton&lt;IConnectionMultiplexer&gt;(\n        ConnectionMultiplexer.Connect(config[<span class="str">"Redis:Connection"</span>]));\n    services.AddScoped&lt;ICacheService, RedisCacheService&gt;();\n    <span class="kw">return</span> services;\n}'}},
+      ]},
+      {id:'iproj',label:'MyApp.Infrastructure.csproj',ext:'proj',cls:'',comment:'Refs: Application + EF Core + Npgsql + Dapper + Redis + JWT'},
+    ]},
+    {id:'api',label:'MyApp.API/',ext:'dir',cls:'dir',comment:'Layer 4 — Entry point, thin controllers',children:[
+      {id:'ctrls',label:'Controllers/',ext:'dir',cls:'dir',children:[
+        {id:'basectrl',label:'BaseApiController.cs',ext:'cs',cls:'green',comment:'[ApiController] + MediatR ISender injection',detail:{title:'BaseApiController.cs',desc:'All controllers inherit this. Provides the Mediator property (ISender) via DI. Keeps every controller thin — they just call Mediator.Send(command).',code:'<span class="dec">[ApiController]</span>\n<span class="dec">[Route("api/[controller]")]</span>\n<span class="kw">public abstract class</span> <span class="cls">BaseApiController</span> : ControllerBase\n{\n    <span class="kw">protected</span> ISender Mediator =&gt;\n        HttpContext.RequestServices.GetRequiredService&lt;ISender&gt;();\n}'}},
+        {id:'uctrl',label:'UsersController.cs',ext:'cs',cls:'green',comment:'GET /users, POST /users, PUT /users/{id}',detail:{title:'UsersController.cs',desc:'Intentionally thin. Each action maps an HTTP request to a MediatR Command or Query and sends it. No business logic. No EF Core. Just HTTP in, MediatR out.',code:'<span class="dec">[Authorize]</span>\n<span class="kw">public class</span> <span class="cls">UsersController</span> : BaseApiController\n{\n    <span class="dec">[HttpGet]</span>\n    <span class="kw">public async</span> Task&lt;IActionResult&gt; <span class="cls">GetUsers</span>(\n        [FromQuery] <span class="typ">int</span> page = 1, [FromQuery] <span class="typ">string?</span> search = <span class="kw">null</span>)\n        =&gt; Ok(<span class="kw">await</span> Mediator.Send(<span class="kw">new</span> GetUsersQuery(page, 20, search)));\n\n    <span class="dec">[HttpPost, AllowAnonymous]</span>\n    <span class="kw">public async</span> Task&lt;IActionResult&gt; <span class="cls">CreateUser</span>(CreateUserCommand cmd) {\n        <span class="kw">var</span> result = <span class="kw">await</span> Mediator.Send(cmd);\n        <span class="kw">return</span> result.IsSuccess\n            ? CreatedAtAction(<span class="kw">nameof</span>(GetUser), <span class="kw">new</span> { id = result.Value }, <span class="kw">null</span>)\n            : BadRequest(result.Error);\n    }\n}'}},
+        {id:'octrl',label:'OrdersController.cs',ext:'cs',cls:'green',comment:'GET /orders, POST /orders, PATCH /{id}/confirm'},
+      ]},
+      {id:'mw',label:'Middleware/',ext:'dir',cls:'dir',children:[
+        {id:'exmw',label:'ExceptionHandlingMiddleware.cs',ext:'cs',cls:'amber',comment:'Maps exceptions → correct HTTP status codes',detail:{title:'ExceptionHandlingMiddleware.cs',desc:'Global exception handler. Maps: ValidationException → 400, NotFoundException → 404, DomainException → 422, everything else → 500.',code:'<span class="kw">public async</span> Task <span class="cls">InvokeAsync</span>(HttpContext ctx)\n{\n    <span class="kw">try</span> { <span class="kw">await</span> _next(ctx); }\n    <span class="kw">catch</span> (ValidationException ex) {\n        ctx.Response.StatusCode = 400;\n        <span class="kw">await</span> ctx.Response.WriteAsJsonAsync(<span class="kw">new</span> { errors = ex.Errors });\n    }\n    <span class="kw">catch</span> (NotFoundException ex) {\n        ctx.Response.StatusCode = 404;\n        <span class="kw">await</span> ctx.Response.WriteAsJsonAsync(<span class="kw">new</span> { error = ex.Message });\n    }\n    <span class="kw">catch</span> (Exception) {\n        ctx.Response.StatusCode = 500;\n        <span class="kw">await</span> ctx.Response.WriteAsJsonAsync(<span class="kw">new</span> { error = <span class="str">"Internal error"</span> });\n    }\n}'}},
+        {id:'rlmw',label:'RequestLoggingMiddleware.cs',ext:'cs',cls:'',comment:'Logs method, path, status code, duration'},
+      ]},
+      {id:'prog',label:'Program.cs',ext:'cs',cls:'green',comment:'App composition root — registers all layers',detail:{title:'Program.cs — Composition Root',desc:'The only place where all layers are wired together. Registers middleware pipeline in the correct order.',code:'<span class="kw">var</span> builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddApplicationServices();\nbuilder.Services.AddInfrastructureServices(builder.Configuration);\nbuilder.Services.AddControllers();\nbuilder.Services.AddJwtAuthentication(builder.Configuration);\nbuilder.Services.AddSwaggerGen();\n\n<span class="kw">var</span> app = builder.Build();\napp.UseMiddleware&lt;ExceptionHandlingMiddleware&gt;();\napp.UseAuthentication();\napp.UseAuthorization();\napp.UseSwagger(); app.UseSwaggerUI();\napp.MapControllers();\napp.Run();'}},
+      {id:'appsett',label:'appsettings.json',ext:'json',cls:'amber',comment:'ConnectionStrings, Jwt, Redis config',detail:{title:'appsettings.json',desc:'All environment configuration. Sensitive values should be overridden via environment variables or Azure Key Vault in production.',code:'{\n  <span class="str">"ConnectionStrings"</span>: {\n    <span class="str">"DefaultConnection"</span>: <span class="str">"Host=localhost;Database=myapp;Username=sa;Password=..."</span>\n  },\n  <span class="str">"Jwt"</span>: {\n    <span class="str">"Secret"</span>: <span class="str">"your-256-bit-secret"</span>,\n    <span class="str">"Issuer"</span>: <span class="str">"MyApp"</span>,\n    <span class="str">"ExpiryHours"</span>: <span class="str">"1"</span>\n  },\n  <span class="str">"Redis"</span>: { <span class="str">"Connection"</span>: <span class="str">"localhost:6379"</span> }\n}'}},
+      {id:'apiproj',label:'MyApp.API.csproj',ext:'proj',cls:'',comment:'Refs: Infrastructure + Serilog + Swagger + JWT Bearer'},
+    ]},
+  ]},
+  {id:'tests',label:'tests/',ext:'dir',cls:'dir',comment:'All test projects',children:[
+    {id:'dtest',label:'MyApp.Domain.Tests/',ext:'dir',cls:'dir',comment:'Unit tests: entities, value objects, domain events'},
+    {id:'atest',label:'MyApp.Application.Tests/',ext:'dir',cls:'dir',comment:'Unit tests: handlers with mocked IApplicationDbContext'},
+    {id:'apitest',label:'MyApp.API.Tests/',ext:'dir',cls:'dir',comment:'Integration tests: WebApplicationFactory, real DB'},
+  ]},
+];
+
+const feData = [
+  {id:'pub',label:'public/',ext:'dir',cls:'dir',children:[
+    {id:'idxhtml',label:'index.html',ext:'',cls:'',comment:'SPA shell — single &lt;div id="root"&gt;'},
+  ]},
+  {id:'srx',label:'src/',ext:'dir',cls:'dir',children:[
+    {id:'api_d',label:'api/',ext:'dir',cls:'dir',comment:'All HTTP calls — one file per domain',children:[
+      {id:'axinst',label:'axiosInstance.ts',ext:'ts',cls:'teal',comment:'Base URL, JWT interceptor, 401 refresh logic',detail:{title:'axiosInstance.ts',desc:'Single Axios instance shared across the app. Request interceptor attaches the JWT from Zustand store. Response interceptor catches 401s, refreshes the token, and retries.',code:'<span class="kw">const</span> api = axios.create({ baseURL: import.meta.env.VITE_API_URL });\n\napi.interceptors.request.use(config =&gt; {\n    <span class="kw">const</span> token = useAuthStore.getState().token;\n    <span class="kw">if</span> (token) config.headers.Authorization = `Bearer ${token}`;\n    <span class="kw">return</span> config;\n});\n\napi.interceptors.response.use(\n    res =&gt; res,\n    <span class="kw">async</span> err =&gt; {\n        <span class="kw">if</span> (err.response?.status === 401) {\n            <span class="kw">await</span> refreshToken();\n            <span class="kw">return</span> api(err.config);\n        }\n        <span class="kw">return</span> Promise.reject(err);\n    }\n);\n<span class="kw">export default</span> api;'}},
+      {id:'uapi',label:'usersApi.ts',ext:'ts',cls:'teal',comment:'fetchUsers, createUser, updateUser, deleteUser',detail:{title:'usersApi.ts',desc:'All user-related API calls. Pure functions that call axiosInstance. No state, no hooks — just HTTP functions. React Query hooks import and wrap these.',code:'<span class="kw">export const</span> fetchUsers = <span class="kw">async</span> (page: <span class="typ">number</span>, search?: <span class="typ">string</span>) =&gt;\n    (await api.get&lt;PaginatedList&lt;UserDto&gt;&gt;(`/users?page=${page}&search=${search ?? ""}`)).data;\n\n<span class="kw">export const</span> createUser = <span class="kw">async</span> (cmd: CreateUserPayload) =&gt;\n    (await api.post&lt;{ id: <span class="typ">string</span> }&gt;(<span class="str">\'/users\'</span>, cmd)).data;\n\n<span class="kw">export const</span> updateUser = <span class="kw">async</span> (id: <span class="typ">string</span>, cmd: UpdateUserPayload) =&gt;\n    (await api.put(`/users/${id}`, cmd)).data;'}},
+      {id:'oapi',label:'ordersApi.ts',ext:'ts',cls:'teal',comment:'fetchOrders, createOrder, confirmOrder'},
+      {id:'aapi',label:'authApi.ts',ext:'ts',cls:'teal',comment:'login, logout, refreshToken, getMe'},
+    ]},
+    {id:'comps',label:'components/',ext:'dir',cls:'dir',comment:'Shared dumb UI — no business logic',children:[
+      {id:'ui_d',label:'ui/',ext:'dir',cls:'dir',comment:'Button, Input, Modal, Table, Badge, Spinner',children:[
+        {id:'btn',label:'Button.tsx',ext:'tsx',cls:'',comment:'variant: primary|ghost|danger, size: sm|md|lg'},
+        {id:'inp',label:'Input.tsx',ext:'tsx',cls:'',comment:'Label, error message, controlled input'},
+        {id:'tbl',label:'Table.tsx',ext:'tsx',cls:'',comment:'Generic sortable paginated table'},
+        {id:'mod',label:'Modal.tsx',ext:'tsx',cls:'',comment:'Portal-based modal with backdrop'},
+      ]},
+      {id:'layout_d',label:'layout/',ext:'dir',cls:'dir',children:[
+        {id:'sidebar',label:'Sidebar.tsx',ext:'tsx',cls:'',comment:'Nav links, active state, collapse'},
+        {id:'navbar',label:'Navbar.tsx',ext:'tsx',cls:'',comment:'Top bar: avatar, notifications, breadcrumbs'},
+        {id:'pwrap',label:'PageWrapper.tsx',ext:'tsx',cls:'',comment:'Consistent page padding and title'},
+      ]},
+    ]},
+    {id:'feats',label:'features/',ext:'dir',cls:'dir',comment:'Feature modules — mirrors backend feature folders',children:[
+      {id:'ufe',label:'users/',ext:'dir',cls:'dir',children:[
+        {id:'useUsers',label:'useUsers.ts',ext:'ts',cls:'purple',comment:'React Query hooks: useUsers, useCreateUser',detail:{title:'useUsers.ts — React Query Hooks',desc:'All server-state logic for users. useUsers is a useQuery hook — handles loading, error, caching, background refetch. useCreateUser is a useMutation — on success it invalidates the users cache so the list auto-refreshes.',code:'<span class="kw">export function</span> useUsers(page: <span class="typ">number</span>) {\n    <span class="kw">return</span> useQuery({\n        queryKey: [<span class="str">\'users\'</span>, page],\n        queryFn: () =&gt; fetchUsers(page),\n        staleTime: 5 * 60 * 1000,\n        placeholderData: keepPreviousData,\n    });\n}\n\n<span class="kw">export function</span> useCreateUser() {\n    <span class="kw">const</span> qc = useQueryClient();\n    <span class="kw">return</span> useMutation({\n        mutationFn: createUser,\n        onSuccess: () =&gt; qc.invalidateQueries({ queryKey: [<span class="str">\'users\'</span>] }),\n    });\n}'}},
+        {id:'UL',label:'UserList.tsx',ext:'tsx',cls:'',comment:'Table of users with pagination and search'},
+        {id:'UF',label:'UserForm.tsx',ext:'tsx',cls:'',comment:'Create/Edit form — react-hook-form + zod'},
+        {id:'UT',label:'userTypes.ts',ext:'ts',cls:'',comment:'UserDto, CreateUserPayload TypeScript interfaces'},
+      ]},
+      {id:'ofe',label:'orders/',ext:'dir',cls:'dir',comment:'Same pattern: useOrders.ts, OrderList.tsx, OrderForm.tsx'},
+    ]},
+    {id:'hooks_d',label:'hooks/',ext:'dir',cls:'dir',comment:'Shared custom hooks',children:[
+      {id:'useauth',label:'useAuth.ts',ext:'ts',cls:'purple',comment:'Login, logout, getCurrentUser'},
+      {id:'usedeb',label:'useDebounce.ts',ext:'ts',cls:'',comment:'Debounce search input to reduce API calls'},
+      {id:'usepag',label:'usePagination.ts',ext:'ts',cls:'',comment:'Page, pageSize, next/prev handlers'},
+    ]},
+    {id:'pages_d',label:'pages/',ext:'dir',cls:'dir',comment:'Route-level page components',children:[
+      {id:'dash',label:'Dashboard.tsx',ext:'tsx',cls:'',comment:'Overview stats — multiple React Query hooks'},
+      {id:'upage',label:'UsersPage.tsx',ext:'tsx',cls:'',comment:'Renders UserList + UserForm modal'},
+      {id:'lpage',label:'LoginPage.tsx',ext:'tsx',cls:'green',comment:'Login form — calls authApi.login, sets token'},
+    ]},
+    {id:'store_d',label:'store/',ext:'dir',cls:'dir',children:[
+      {id:'authstore',label:'authStore.ts',ext:'ts',cls:'purple',comment:'Zustand: token, user, setToken, logout — persisted',detail:{title:'authStore.ts — Zustand Global State',desc:'Manages only client-side global state: the JWT token and logged-in user profile. Zustand persist saves it to localStorage. React Query handles all server state — this store is intentionally minimal.',code:'<span class="kw">export const</span> useAuthStore = create&lt;AuthState&gt;()(\n    persist(\n        (set) =&gt; ({\n            token: <span class="kw">null</span>, user: <span class="kw">null</span>,\n            setToken: (t) =&gt; set({ token: t }),\n            setUser: (u) =&gt; set({ user: u }),\n            logout: () =&gt; set({ token: <span class="kw">null</span>, user: <span class="kw">null</span> }),\n        }),\n        { name: <span class="str">\'auth-storage\'</span> }\n    )\n);'}},
+    ]},
+    {id:'router_d',label:'router/',ext:'dir',cls:'dir',children:[
+      {id:'approuter',label:'AppRouter.tsx',ext:'tsx',cls:'green',comment:'React Router v6 route definitions',detail:{title:'AppRouter.tsx',desc:'All routes defined in one place. Protected routes are wrapped in ProtectedRoute which checks the Zustand token. Unauthenticated users are redirected to /login.',code:'<span class="kw">export function</span> AppRouter() {\n    <span class="kw">return</span> (\n        &lt;Routes&gt;\n          &lt;Route element={&lt;ProtectedRoute /&gt;}&gt;\n            &lt;Route path=<span class="str">"/"</span> element={&lt;Dashboard /&gt;} /&gt;\n            &lt;Route path=<span class="str">"/users"</span> element={&lt;UsersPage /&gt;} /&gt;\n            &lt;Route path=<span class="str">"/orders"</span> element={&lt;OrdersPage /&gt;} /&gt;\n          &lt;/Route&gt;\n          &lt;Route path=<span class="str">"/login"</span> element={&lt;LoginPage /&gt;} /&gt;\n        &lt;/Routes&gt;\n    );\n}'}},
+      {id:'protroute',label:'ProtectedRoute.tsx',ext:'tsx',cls:'',comment:'Checks token → redirects to /login if missing'},
+    ]},
+    {id:'utils_d',label:'utils/',ext:'dir',cls:'dir',children:[
+      {id:'fmt',label:'formatters.ts',ext:'ts',cls:'',comment:'formatDate, formatCurrency, formatNumber'},
+      {id:'vals',label:'validators.ts',ext:'ts',cls:'',comment:'Zod schemas reused across forms'},
+    ]},
+    {id:'types_d',label:'types/',ext:'dir',cls:'dir',children:[
+      {id:'globt',label:'index.ts',ext:'ts',cls:'',comment:'PaginatedList&lt;T&gt;, ApiError, DateRange global types'},
+    ]},
+    {id:'apptsx',label:'App.tsx',ext:'tsx',cls:'green',comment:'QueryClientProvider + BrowserRouter root',detail:{title:'App.tsx',desc:'Root component. Wraps the app in QueryClientProvider (React Query) and BrowserRouter (React Router).',code:'<span class="kw">const</span> queryClient = <span class="kw">new</span> QueryClient({\n    defaultOptions: { queries: { retry: 1, staleTime: 60_000 } }\n});\n\n<span class="kw">export default function</span> App() {\n    <span class="kw">return</span> (\n        &lt;QueryClientProvider client={queryClient}&gt;\n          &lt;BrowserRouter&gt;\n            &lt;AppRouter /&gt;\n          &lt;/BrowserRouter&gt;\n        &lt;/QueryClientProvider&gt;\n    );\n}'}},
+    {id:'maintsx',label:'main.tsx',ext:'tsx',cls:'green',comment:'ReactDOM.createRoot — entry point'},
+  ]},
+  {id:'twcfg',label:'tailwind.config.ts',ext:'config',cls:'amber',comment:'Theme extension, custom colors, content paths'},
+  {id:'vitecfg',label:'vite.config.ts',ext:'config',cls:'amber',comment:'Dev server proxy to .NET API, path aliases (@/)'},
+  {id:'tscfg',label:'tsconfig.json',ext:'json',cls:'',comment:'Strict mode, path aliases'},
+  {id:'pkgjson',label:'package.json',ext:'json',cls:'',comment:'All NPM dependencies'},
+];
+
+function nodeIcon(ext) {
+  if (ext==='dir')    return '<svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 3.5C1 2.67 1.67 2 2.5 2H5.29C5.63 2 5.95 2.13 6.19 2.37L7 3.2H11.5C12.33 3.2 13 3.87 13 4.7V10.5C13 11.33 12.33 12 11.5 12H2.5C1.67 12 1 11.33 1 10.5V3.5Z" fill="#4f8ef7" opacity="0.7"/></svg>';
+  if (ext==='cs')     return '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="#a78bfa" opacity="0.7"/><text x="6" y="8.5" font-size="7" fill="white" text-anchor="middle" font-weight="700">C#</text></svg>';
+  if (ext==='ts')     return '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="#3178c6"/><text x="6" y="8.5" font-size="6.5" fill="white" text-anchor="middle" font-weight="700">TS</text></svg>';
+  if (ext==='tsx')    return '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="#61dafb" opacity="0.85"/><text x="6" y="8.5" font-size="5.5" fill="#0d1117" text-anchor="middle" font-weight="700">TSX</text></svg>';
+  if (ext==='json'||ext==='config') return '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="#fbbf24" opacity="0.7"/><text x="6" y="8.5" font-size="6" fill="#0d1117" text-anchor="middle" font-weight="700">{}</text></svg>';
+  if (ext==='sln')    return '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="#4ade80" opacity="0.7"/><text x="6" y="8.5" font-size="5" fill="#0d1117" text-anchor="middle" font-weight="700">SLN</text></svg>';
+  if (ext==='proj')   return '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="#f87171" opacity="0.7"/><text x="6" y="8.5" font-size="5" fill="white" text-anchor="middle" font-weight="700">PRJ</text></svg>';
+  return '<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="#64748b" opacity="0.5"/></svg>';
+}
+
+function labelClass(cls) {
+  const map = {dir:'ldir',amber:'lamber',purple:'lpurple',coral:'lcoral',green:'lgreen',teal:'lteal',gray:'lgray'};
+  return 'inode-label ' + (map[cls]||'');
+}
+
+let selId = null;
+
+function renderTree(nodes, depth, container, detailBox) {
+  nodes.forEach((node, i) => {
+    const isLast = i === nodes.length - 1;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;min-height:22px;';
+
+    for (let d = 0; d < depth; d++) {
+      const sp = document.createElement('div');
+      sp.style.cssText = 'position:relative;width:18px;flex-shrink:0;align-self:stretch;';
+      sp.innerHTML = '<div style="position:absolute;left:9px;top:0;bottom:0;width:1px;background:var(--border)"></div>';
+      row.appendChild(sp);
+    }
+    if (depth > 0) {
+      const conn = document.createElement('div');
+      conn.style.cssText = 'position:relative;width:18px;flex-shrink:0;align-self:stretch;';
+      conn.innerHTML = `<div style="position:absolute;left:0;top:0;bottom:${isLast?'50%':'0'};width:1px;background:var(--border)"></div><div style="position:absolute;left:0;top:11px;width:12px;height:1px;background:var(--border)"></div>`;
+      row.appendChild(conn);
+    }
+
+    const cell = document.createElement('div');
+    cell.className = 'inode' + (node.detail ? ' clickable' : '');
+    cell.style.cssText = 'display:flex;align-items:center;flex:1;padding:1px 4px;border-radius:5px;';
+
+    const ico = document.createElement('div');
+    ico.className = 'inode-icon';
+    ico.innerHTML = nodeIcon(node.ext);
+
+    const lbl = document.createElement('span');
+    lbl.className = labelClass(node.cls);
+    lbl.innerHTML = node.label;
+
+    cell.appendChild(ico);
+    cell.appendChild(lbl);
+
+    if (node.comment) {
+      const cmt = document.createElement('span');
+      cmt.className = 'inode-cmt';
+      cmt.innerHTML = '← ' + node.comment;
+      cell.appendChild(cmt);
+    }
+
+    if (node.detail) {
+      cell.addEventListener('mouseenter', () => { if (selId !== node.id) cell.style.background = 'var(--bg4)'; });
+      cell.addEventListener('mouseleave', () => { if (selId !== node.id) cell.style.background = ''; });
+      cell.addEventListener('click', () => {
+        if (selId === node.id) {
+          selId = null; cell.classList.remove('sel'); cell.style.background = '';
+          detailBox.innerHTML = ''; return;
+        }
+        document.querySelectorAll('.inode.sel').forEach(n => { n.classList.remove('sel'); n.style.background = ''; });
+        selId = node.id; cell.classList.add('sel');
+        const ext = node.ext === 'ts' || node.ext === 'tsx' ? 'TypeScript' : node.ext === 'cs' ? 'C#' : node.ext === 'json' ? 'JSON' : node.ext === 'sql' ? 'SQL' : node.ext === 'proj' ? 'XML' : 'Code';
+        const codeHtml = node.detail.code ? `
+          <div class="tree-code-wrap">
+            <div class="tree-code-header">
+              <div class="tree-code-dots">
+                <div class="tree-code-dot" style="background:#ff5f56"></div>
+                <div class="tree-code-dot" style="background:#ffbd2e"></div>
+                <div class="tree-code-dot" style="background:#27c93f"></div>
+              </div>
+              <span class="tree-code-lang">${ext}</span>
+            </div>
+            <pre class="tree-detail-code">${node.detail.code}</pre>
+          </div>` : '';
+        detailBox.innerHTML = `<div class="tree-detail">
+          <div class="tree-detail-title">${node.detail.title}</div>
+          <div class="tree-detail-desc">${node.detail.desc}</div>
+          ${codeHtml}
+        </div>`;
+        detailBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+      });
+    }
+
+    row.appendChild(cell);
+    container.appendChild(row);
+
+    if (node.children) renderTree(node.children, depth + 1, container, detailBox);
+  });
+}
+
+renderTree(beData, 0, document.getElementById('be-itree'), document.getElementById('be-idetail'));
+renderTree(feData, 0, document.getElementById('fe-itree'), document.getElementById('fe-idetail'));
+
+// Upgrade static code-wrap headers: inject filename from sibling label + detect language
+document.querySelectorAll('.code-wrap').forEach(wrap => {
+  const langEl = wrap.querySelector('.code-lang');
+  if (!langEl) return;
+  // Look for label div immediately before this wrap
+  let prev = wrap.previousElementSibling;
+  while (prev && prev.tagName === 'BR') prev = prev.previousElementSibling;
+  const filename = prev ? prev.textContent.trim() : '';
+  const ext = filename.split('.').pop() || '';
+  const langMap = {cs:'C#', ts:'TypeScript', tsx:'TypeScript (React)', json:'JSON', sql:'SQL', csproj:'XML', config:'Config', md:'Markdown'};
+  const lang = langMap[ext] || (filename.includes('Program') ? 'C#' : filename.includes('Axios') ? 'TypeScript' : 'Code');
+  if (filename && /\.(cs|ts|tsx|json|sql|csproj|config)$/.test(filename)) {
+    const hdr = wrap.querySelector('.code-header');
+    if (hdr) {
+      const fn = document.createElement('span');
+      fn.className = 'code-filename';
+      fn.textContent = filename;
+      hdr.insertBefore(fn, langEl);
+    }
+  }
+  langEl.textContent = lang;
+});
+</script>
+</body>
+</html>
