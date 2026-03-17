@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -139,6 +138,22 @@ h3{font-size:14px;font-weight:600;color:var(--text);margin:16px 0 8px}
 .tleg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
 .tleg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 </style>
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  var panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => {
+    var oc = t.getAttribute('onclick');
+    if (oc && oc.includes("'" + id + "'")) t.classList.add('active');
+  });
+}
+function toggleLayer(id) {
+  var el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+</script>
 </head>
 <body>
 
@@ -150,8 +165,10 @@ h3{font-size:14px;font-weight:600;color:var(--text);margin:16px 0 8px}
   <div class="tab" onclick="showTab('frontend')">Frontend</div>
   <div class="tab" onclick="showTab('database')">Database</div>
   <div class="tab" onclick="showTab('auth')">🔐 Auth + JWT</div>
+  <div class="tab" onclick="showTab('concepts')">💡 Key Concepts</div>
   <div class="tab" onclick="showTab('flow')">Request Flow</div>
   <div class="tab" onclick="showTab('packages')">Packages</div>
+  <div class="tab" onclick="showTab('commands')">⚡ Commands</div>
 </div>
 
 <!-- OVERVIEW -->
@@ -1881,6 +1898,435 @@ api.interceptors.response.use(
   </div>
 </div>
 
+<!-- COMPARISON -->
+<!-- KEY CONCEPTS -->
+<div class="panel" id="panel-concepts">
+  <div class="section-title">Key Concepts Explained</div>
+  <div class="section-sub">Deep explanations for every important pattern — from the README, enriched for your architecture</div>
+
+  <div class="layer open" id="kc1">
+    <div class="layer-head" onclick="toggleLayer('kc1')">
+      <div class="layer-dot" style="background:var(--blue)"></div>
+      <div class="layer-title">Dependency Injection (DI) — Why and How</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Instead of classes creating their own dependencies (tightly coupled), dependencies are injected from outside (loosely coupled). The DI container in .NET automatically creates and wires the right objects at runtime.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--coral);font-weight:600;margin-bottom:6px">❌ Bad — tightly coupled</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">C#</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">AuthController</span>
+{
+    <span class="cmt">// Creates its own dependency — hard to test,</span>
+    <span class="cmt">// can't swap implementations</span>
+    <span class="kw">private readonly</span> <span class="cls">UserRepository</span> _users
+        = <span class="kw">new</span> <span class="cls">UserRepository</span>(
+            <span class="kw">new</span> <span class="cls">AppDbContext</span>(...));
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:6px">✅ Good — loosely coupled (DI)</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">C#</span></div><pre class="code-block"><span class="kw">public class</span> <span class="cls">AuthController</span>
+{
+    <span class="cmt">// Interface, not concrete class</span>
+    <span class="kw">private readonly</span> <span class="cls">IUserRepository</span> _users;
+
+    <span class="cmt">// .NET injects the right impl automatically</span>
+    <span class="kw">public</span> <span class="cls">AuthController</span>(<span class="cls">IUserRepository</span> users)
+        =&gt; _users = users;
+}</pre></div>
+        </div>
+      </div>
+
+      <h3>Service Lifetimes — When to use which</h3>
+      <table class="tbl">
+        <tr><th>Lifetime</th><th>Meaning</th><th>Use when</th><th>Example</th></tr>
+        <tr><td><code>Scoped</code></td><td>One instance per HTTP request. Disposed when request ends.</td><td>Anything that uses the DB — repositories, DbContext</td><td><code>IUserRepository</code>, <code>AppDbContext</code></td></tr>
+        <tr><td><code>Singleton</code></td><td>One instance for the entire app lifetime. Shared by everyone.</td><td>Stateless services — config readers, token generators</td><td><code>JwtService</code>, <code>ICacheService</code></td></tr>
+        <tr><td><code>Transient</code></td><td>New instance every time it's requested.</td><td>Lightweight, truly stateless helpers</td><td>Utility mappers, calculators</td></tr>
+      </table>
+      <div style="background:var(--amber-dim);border:1px solid var(--amber);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:12px;color:var(--text2)">
+        ⚠️ <strong style="color:var(--amber)">Never inject a Scoped service into a Singleton.</strong> The Singleton lives forever but the Scoped service's lifetime is per-request. You'll get stale data or errors. This is called a "captive dependency".
+      </div>
+    </div>
+  </div>
+
+  <div class="layer" id="kc2">
+    <div class="layer-head" onclick="toggleLayer('kc2')">
+      <div class="layer-dot" style="background:var(--purple)"></div>
+      <div class="layer-title">CQRS — Commands vs Queries (your architecture)</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Command Query Responsibility Segregation splits every operation into a <strong>Command</strong> (changes state, returns Result) or a <strong>Query</strong> (reads state, never mutates). MediatR dispatches each through the same pipeline.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--amber);font-weight:600;margin-bottom:6px">Command — writes data</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">C#</span></div><pre class="code-block"><span class="cmt">// Input: what the caller provides</span>
+<span class="kw">public record</span> <span class="cls">CreateUserCommand</span>(
+    <span class="typ">string</span> Name,
+    <span class="typ">string</span> Email,
+    <span class="typ">string</span> Password
+) : <span class="cls">IRequest</span>&lt;<span class="cls">Result</span>&lt;<span class="typ">Guid</span>&gt;&gt;;
+
+<span class="cmt">// Handler: the logic</span>
+<span class="kw">public class</span> <span class="cls">CreateUserCommandHandler</span>
+    : <span class="cls">IRequestHandler</span>&lt;<span class="cls">CreateUserCommand</span>, <span class="cls">Result</span>&lt;<span class="typ">Guid</span>&gt;&gt;
+{
+    <span class="kw">public async</span> Task&lt;Result&lt;<span class="typ">Guid</span>&gt;&gt; Handle(
+        CreateUserCommand cmd, CancellationToken ct)
+    {
+        <span class="cmt">// validate → create → save → return id</span>
+    }
+}</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--teal);font-weight:600;margin-bottom:6px">Query — reads data only</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">C#</span></div><pre class="code-block"><span class="cmt">// Query never mutates state</span>
+<span class="kw">public record</span> <span class="cls">GetUsersQuery</span>(
+    <span class="typ">int</span> Page,
+    <span class="typ">int</span> PageSize,
+    <span class="typ">string?</span> Search
+) : <span class="cls">IRequest</span>&lt;<span class="cls">PaginatedList</span>&lt;<span class="cls">UserDto</span>&gt;&gt;;
+
+<span class="cmt">// Handler returns data, never writes</span>
+<span class="kw">public class</span> <span class="cls">GetUsersQueryHandler</span>
+    : <span class="cls">IRequestHandler</span>&lt;<span class="cls">GetUsersQuery</span>,
+      <span class="cls">PaginatedList</span>&lt;<span class="cls">UserDto</span>&gt;&gt;
+{
+    <span class="kw">public async</span> Task&lt;PaginatedList&lt;UserDto&gt;&gt; Handle(
+        GetUsersQuery q, CancellationToken ct)
+    {
+        <span class="cmt">// query → project to DTO → return</span>
+    }
+}</pre></div>
+        </div>
+      </div>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;margin-top:10px;font-size:12.5px;color:var(--text2);line-height:1.8">
+        <strong style="color:var(--text)">MediatR pipeline order:</strong> <span style="color:var(--amber)">LoggingBehaviour</span> → <span style="color:var(--purple)">ValidationBehaviour</span> (FluentValidation runs, throws 400 if invalid) → <span style="color:var(--teal)">CachingBehaviour</span> (for queries) → <span style="color:var(--green)">Your Handler</span>. Each behaviour wraps the next — like middleware but for business logic.
+      </div>
+    </div>
+  </div>
+
+  <div class="layer" id="kc3">
+    <div class="layer-head" onclick="toggleLayer('kc3')">
+      <div class="layer-dot" style="background:var(--teal)"></div>
+      <div class="layer-title">async / await — Why it matters on both sides</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Both C# and JavaScript use async/await for non-blocking I/O. Without it, a thread sits idle waiting for the database. With it, the thread handles other requests while waiting — critical for scalability.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">C# — awaiting the database</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">C#</span></div><pre class="code-block"><span class="cmt">// Thread doesn't block — handles other requests</span>
+<span class="cmt">// while waiting for PostgreSQL to respond</span>
+<span class="kw">var</span> user = <span class="kw">await</span> _ctx.Users
+    .FirstOrDefaultAsync(u =&gt; u.Email == email, ct);
+
+<span class="cmt">// CancellationToken (ct): if the browser closes</span>
+<span class="cmt">// the connection mid-request, the DB query</span>
+<span class="cmt">// cancels automatically — saves server resources</span></pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">TypeScript — awaiting the API</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">TypeScript</span></div><pre class="code-block"><span class="cmt">// Browser doesn't freeze — user can still</span>
+<span class="cmt">// interact with the page while API responds</span>
+<span class="kw">const</span> data = <span class="kw">await</span> login(email, password);
+
+<span class="cmt">// React Query handles this automatically —</span>
+<span class="cmt">// loading / error / success states built in</span>
+<span class="kw">const</span> { data, isLoading, error } = useQuery({
+    queryKey: [<span class="str">'users'</span>],
+    queryFn: () =&gt; fetchUsers()
+});</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="layer" id="kc4">
+    <div class="layer-head" onclick="toggleLayer('kc4')">
+      <div class="layer-dot" style="background:var(--amber)"></div>
+      <div class="layer-title">record vs class — When to use each</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">C# <code style="color:var(--teal);font-size:11px">record</code> types are perfect for DTOs (data that flows in/out of the API). They are immutable by default and compared by value — two records with the same data are equal.</div>
+      <table class="tbl">
+        <tr><th></th><th><code>class</code></th><th><code>record</code></th></tr>
+        <tr><td>Mutability</td><td>Mutable by default</td><td>Immutable by default</td></tr>
+        <tr><td>Equality</td><td>Reference — same object in memory?</td><td>Value — same data?</td></tr>
+        <tr><td>Boilerplate</td><td>Write constructors, ToString, Equals manually</td><td>All auto-generated</td></tr>
+        <tr><td>Use for</td><td>Entities that change over time (User, Order)</td><td>DTOs, Commands, Queries, API responses</td></tr>
+        <tr><td>Example</td><td><code>public class User : BaseEntity { ... }</code></td><td><code>public record LoginRequest(string Email, string Password);</code></td></tr>
+      </table>
+      <div class="code-wrap" style="margin-top:10px"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">C#</span></div><pre class="code-block"><span class="cmt">// record — one line, immutable, auto-equality</span>
+<span class="kw">public sealed record</span> <span class="cls">LoginRequest</span>(<span class="typ">string</span> Email, <span class="typ">string</span> Password);
+
+<span class="cmt">// Equivalent class — much more code</span>
+<span class="kw">public sealed class</span> <span class="cls">LoginRequest</span>
+{
+    <span class="kw">public</span> <span class="typ">string</span> Email { <span class="kw">get; init;</span> }
+    <span class="kw">public</span> <span class="typ">string</span> Password { <span class="kw">get; init;</span> }
+    <span class="kw">public</span> <span class="cls">LoginRequest</span>(<span class="typ">string</span> email, <span class="typ">string</span> password)
+        =&gt; (Email, Password) = (email, password);
+    <span class="kw">public override bool</span> Equals(<span class="typ">object?</span> obj) =&gt; ...
+    <span class="kw">public override int</span> GetHashCode() =&gt; ...
+}</pre></div>
+    </div>
+  </div>
+
+  <div class="layer" id="kc5">
+    <div class="layer-head" onclick="toggleLayer('kc5')">
+      <div class="layer-dot" style="background:var(--coral)"></div>
+      <div class="layer-title">JWT — What's inside the token</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">A JWT is a self-contained, signed string. The server doesn't store sessions — the token itself carries the user's identity. Any server with the secret key can validate it.</div>
+      <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">text</span></div><pre class="code-block">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9    ← HEADER  (Base64: algorithm + type)
+.
+eyJzdWIiOiJ1c2VyLWlkIiwiZW1haWwiOiIu..   ← PAYLOAD (Base64: claims = user data)
+.
+SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQ  ← SIGNATURE (HMAC-SHA256 of header+payload with secret)
+
+Decoded PAYLOAD:
+{
+  "sub":   "550e8400-e29b-41d4-a716-446655440000",  ← User ID
+  "email": "<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1b7a7f7672755b76627a6b6b35787476">[email&#160;protected]</a>",
+  "role":  "Admin",
+  "jti":   "unique-token-id",                       ← For revocation
+  "exp":   1735689600                               ← Expiry (Unix timestamp)
+}</pre></div>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px 14px;margin-top:10px;font-size:12.5px;color:var(--text2);line-height:1.8">
+        <strong style="color:var(--text)">Why JWT instead of sessions?</strong><br>
+        Sessions require the server to store state (session store / Redis). JWT is stateless — the token itself IS the session. Any server in a cluster can validate it without sharing state. The trade-off: you can't easily invalidate a JWT before it expires (hence the short 15min access token + revocable refresh token pattern).
+      </div>
+    </div>
+  </div>
+
+  <div class="layer" id="kc6">
+    <div class="layer-head" onclick="toggleLayer('kc6')">
+      <div class="layer-dot" style="background:var(--green)"></div>
+      <div class="layer-title">Password Hashing — PBKDF2 step by step</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Never store plain passwords. PBKDF2 with 100,000 iterations is intentionally slow — makes brute-force attacks impractical. Each user gets a unique random salt so two users with the same password get different hashes.</div>
+      <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">text</span></div><pre class="code-block">STORING (Registration):
+  "Admin@123"
+      ↓  Generate random salt: "x7Kp2mRs..." (16 bytes via RandomNumberGenerator)
+      ↓  PBKDF2("Admin@123" + salt, SHA256, 100,000 iterations)
+      ↓  Hash: "a9Bf3nKp..." (32 bytes)
+      ↓  Store in DB: "x7Kp2mRs....a9Bf3nKp..."  (salt.hash format)
+
+VERIFYING (Login):
+  "Admin@123"
+      ↓  Split stored value → extract salt + expected hash
+      ↓  PBKDF2("Admin@123" + same salt, SHA256, 100,000 iterations)
+      ↓  CryptographicOperations.FixedTimeEquals(computed, expected)
+      ↓  true = correct password
+
+WHY FixedTimeEquals and not ==?
+  Normal == returns early on first mismatch (fast for wrong).
+  Attackers can measure response time to guess characters.
+  FixedTimeEquals always takes EXACTLY the same time.
+  This is called a constant-time comparison — prevents timing attacks.</pre></div>
+    </div>
+  </div>
+
+  <div class="layer" id="kc7">
+    <div class="layer-head" onclick="toggleLayer('kc7')">
+      <div class="layer-dot" style="background:var(--gray)"></div>
+      <div class="layer-title">Middleware Pipeline — Order matters</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Middleware runs in the exact order it's registered in Program.cs. Each piece can inspect/modify the request, pass it forward, then inspect/modify the response on the way back. Think of it as a series of filters the request must pass through.</div>
+      <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">text</span></div><pre class="code-block">Incoming Request
+      ↓
+  HTTPS Redirect     — Force all traffic to HTTPS
+      ↓
+  CORS               — Allow React on :5173 to call API on :7xxx
+      ↓                (Browsers BLOCK cross-origin requests without this)
+  Exception Handler  — Wrap everything below in try/catch
+      ↓                Returns clean JSON error instead of crash
+  Authentication     — Validate JWT token → sets HttpContext.User
+      ↓                (Who are you?)
+  Authorization      — Check roles/policies
+      ↓                (Are you allowed to do this?)
+  Controller Action  — Your actual business logic
+      ↑
+  (Response travels back up through the same pipeline)</pre></div>
+      <div style="background:var(--amber-dim);border:1px solid var(--amber);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:12px;color:var(--text2)">
+        ⚠️ <strong style="color:var(--amber)">Common mistake:</strong> Putting CORS after Authentication. If auth fails, the browser never gets CORS headers and shows a confusing "CORS error" instead of "401 Unauthorized". Always put CORS before Authentication.
+      </div>
+    </div>
+  </div>
+
+  <div class="layer" id="kc8">
+    <div class="layer-head" onclick="toggleLayer('kc8')">
+      <div class="layer-dot" style="background:var(--blue)"></div>
+      <div class="layer-title">React — Hooks, Zustand selectors, lazy loading</div>
+      <span class="chevron">▶</span>
+    </div>
+    <div class="layer-body">
+      <div class="layer-desc">Key React patterns used in both architectures, explained.</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">Zustand selector — performance</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">TypeScript</span></div><pre class="code-block"><span class="cmt">// Re-renders ONLY when token changes</span>
+<span class="kw">const</span> token = useAuthStore((s) =&gt; s.token);
+
+<span class="cmt">// Re-renders when ANY store value changes</span>
+<span class="cmt">// (worse performance — avoid for large stores)</span>
+<span class="kw">const</span> store = useAuthStore();</pre></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px">Code splitting — lazy loading</div>
+          <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">TypeScript</span></div><pre class="code-block"><span class="cmt">// Page only loads when the user visits it</span>
+<span class="cmt">// Reduces initial bundle size</span>
+<span class="kw">const</span> SamplePage = lazy(
+    () =&gt; import(<span class="str">'./pages/SamplePage'</span>)
+);
+
+<span class="cmt">// Suspense shows fallback while loading</span>
+&lt;Suspense fallback={&lt;Loader /&gt;}&gt;
+    &lt;SamplePage /&gt;
+&lt;/Suspense&gt;</pre></div>
+        </div>
+      </div>
+      <h3 style="margin-top:14px">Common React hooks</h3>
+      <table class="tbl">
+        <tr><th>Hook</th><th>Purpose</th><th>Example</th></tr>
+        <tr><td><code>useState</code></td><td>Local component state</td><td><code>const [email, setEmail] = useState('')</code></td></tr>
+        <tr><td><code>useNavigate</code></td><td>Programmatic navigation</td><td><code>navigate('/home')</code></td></tr>
+        <tr><td><code>useLocation</code></td><td>Current URL info</td><td>Highlight active sidebar nav item</td></tr>
+        <tr><td><code>useQuery</code></td><td>Fetch + cache server data</td><td><code>useQuery({ queryKey: ['users'], queryFn: fetchUsers })</code></td></tr>
+        <tr><td><code>useMutation</code></td><td>Write operations (POST/PUT/DELETE)</td><td><code>useMutation({ mutationFn: createUser, onSuccess: () => invalidate })</code></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- COMMANDS -->
+<div class="panel" id="panel-commands">
+  <div class="section-title">Commands Reference</div>
+  <div class="section-sub">Every command you need — backend, frontend, database, testing</div>
+
+  <div class="grid2">
+    <div>
+      <h3>Backend — .NET</h3>
+      <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">bash</span></div><pre class="code-block"><span class="cmt"># Build the entire solution</span>
+dotnet build
+
+<span class="cmt"># Run the API (hot reload)</span>
+dotnet run --project MyApp.API
+dotnet watch --project MyApp.API  <span class="cmt"># auto-restart on save</span>
+
+<span class="cmt"># ── EF Core Migrations ──────────────────────────</span>
+
+<span class="cmt"># Create a new migration (run from solution root)</span>
+dotnet ef migrations add InitialCreate \
+  --project MyApp.Infrastructure \
+  --startup-project MyApp.API
+
+<span class="cmt"># Apply pending migrations to DB</span>
+dotnet ef database update \
+  --project MyApp.Infrastructure \
+  --startup-project MyApp.API
+
+<span class="cmt"># Roll back last migration</span>
+dotnet ef database update PreviousMigrationName \
+  --project MyApp.Infrastructure \
+  --startup-project MyApp.API
+
+<span class="cmt"># List all migrations + their status</span>
+dotnet ef migrations list \
+  --project MyApp.Infrastructure \
+  --startup-project MyApp.API
+
+<span class="cmt"># Remove last migration (if not applied yet)</span>
+dotnet ef migrations remove \
+  --project MyApp.Infrastructure \
+  --startup-project MyApp.API
+
+<span class="cmt"># ── NuGet Packages ──────────────────────────────</span>
+
+<span class="cmt"># Add a package to a specific project</span>
+dotnet add MyApp.Infrastructure/MyApp.Infrastructure.csproj \
+  package Npgsql.EntityFrameworkCore.PostgreSQL
+
+dotnet add MyApp.Application/MyApp.Application.csproj \
+  package MediatR
+
+dotnet add MyApp.Infrastructure/MyApp.Infrastructure.csproj \
+  package Dapper
+
+<span class="cmt"># ── Tests ───────────────────────────────────────</span>
+dotnet test
+dotnet test --filter "Category=Unit"</pre></div>
+    </div>
+    <div>
+      <h3>Frontend — React (Vite)</h3>
+      <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">bash</span></div><pre class="code-block"><span class="cmt"># Install all dependencies</span>
+cd client
+npm install
+
+<span class="cmt"># Start dev server (hot reload on :5173)</span>
+npm run dev
+
+<span class="cmt"># Build for production (outputs to dist/)</span>
+npm run build
+
+<span class="cmt"># Preview the production build locally</span>
+npm run preview
+
+<span class="cmt"># ── Package Management ──────────────────────────</span>
+
+<span class="cmt"># Install packages used in your architecture</span>
+npm install @tanstack/react-query
+npm install zustand
+npm install axios
+npm install react-router-dom
+npm install react-hook-form zod @hookform/resolvers
+npm install tailwindcss @tailwindcss/vite
+npm install clsx tailwind-merge
+npm install framer-motion         <span class="cmt"># page animations</span>
+npm install @tabler/icons-react   <span class="cmt"># 5000+ icons</span>
+
+<span class="cmt"># ── Environment Variables (.env) ────────────────</span>
+<span class="cmt"># Create .env.local in /client folder</span>
+VITE_API_URL=https://localhost:7001/api
+
+<span class="cmt"># Only VITE_ prefixed vars are exposed to the browser</span></pre></div>
+
+      <h3 style="margin-top:16px">Test the API</h3>
+      <div class="code-wrap"><div class="code-header"><div class="code-dots"><div class="code-dot" style="background:#ff5f56"></div><div class="code-dot" style="background:#ffbd2e"></div><div class="code-dot" style="background:#27c93f"></div></div><span class="code-lang">bash</span></div><pre class="code-block"><span class="cmt"># Login — get a JWT token</span>
+curl -X POST https://localhost:7001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a8c9ccc5c1c6e8c5d1c9d8d886cbc7c5">[email&#160;protected]</a>","password":"Admin@123"}'
+
+<span class="cmt"># Use the token in subsequent requests</span>
+curl https://localhost:7001/api/users \
+  -H "Authorization: Bearer eyJhbG..."
+
+<span class="cmt"># Swagger UI (auto-generated API docs)</span>
+<span class="cmt"># Open in browser:</span>
+https://localhost:7001/swagger</pre></div>
+    </div>
+  </div>
+
+  <h3>Default Credentials</h3>
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;font-family:var(--mono);font-size:13px">
+    <div style="margin-bottom:6px"><span style="color:var(--text2)">Email:</span>    <span style="color:var(--teal)"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="95f4f1f8fcfbd5f8ecf4e5e5bbf6faf8">[email&#160;protected]</a></span></div>
+    <div style="margin-bottom:6px"><span style="color:var(--text2)">Password:</span> <span style="color:var(--teal)">Admin@123</span></div>
+    <div style="margin-bottom:6px"><span style="color:var(--text2)">Role:</span>     <span style="color:var(--amber)">Admin</span></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">Seeded automatically via DbInitializer.cs on first run. Idempotent — safe to run multiple times.</div>
+  </div>
+</div>
+
 <!-- REQUEST FLOW -->
 <div class="panel" id="panel-flow">
   <div class="section-title">End-to-End Request Flow</div>
@@ -2011,17 +2457,7 @@ api.interceptors.response.use(
 </div>
 
 <script>
-function showTab(id) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.getElementById('panel-' + id).classList.add('active');
-  document.querySelectorAll('.tab').forEach(t => {
-    if (t.getAttribute('onclick').includes("'" + id + "'")) t.classList.add('active');
-  });
-}
-function toggleLayer(id) {
-  document.getElementById(id).classList.toggle('open');
-}
+// showTab and toggleLayer defined in <head>
 
 // ── TREE ENGINE ──────────────────────────────────────────────────────────────
 const beData = [
